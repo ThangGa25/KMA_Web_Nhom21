@@ -1,0 +1,16 @@
+# Thư viện cài bằng npm (rất nặng, ai cũng tự cài lại được bằng "npm install")
+node_modules/
+
+# File chứa mật khẩu, khóa bí mật – KHÔNG BAO GIỜ đưa lên GitHub
+.env
+.env.*
+!.env.example
+
+# Cơ sở dữ liệu thử nghiệm trên máy
+*.sqlite
+*.db
+
+# Rác của hệ điều hành và trình soạn thảo
+.DS_Store
+Thumbs.db
+*.log
