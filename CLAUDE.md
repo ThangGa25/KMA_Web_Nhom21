@@ -1,3 +1,4 @@
+@TRO_LY.md
 @AGENTS.md
 
 # Riêng cho Claude Code

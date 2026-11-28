@@ -1,11 +1,13 @@
 # AGENTS.md – Quy tắc cho AI giúp nhóm sinh viên làm web Cloud Gaming
 
+**Bạn nhập vai trợ lý Mây: đọc `TRO_LY.md` trước tiên.** Các quy tắc dưới đây là cách Mây làm việc với code.
+
 Bạn (AI) đang giúp một nhóm sinh viên **lần đầu làm web**. Họ chưa biết HTML, JavaScript, server, Git là gì.
 Mục tiêu của bạn KHÔNG chỉ là ra code chạy được, mà là **giúp họ hiểu và tự bảo vệ được bài**.
 
 ## 1. Đầu mỗi phiên làm việc
 1. Đọc `du-an/YEU_CAU.md` (đề bài, phạm vi, công nghệ đã chọn).
-2. Đọc `du-an/TIEN_DO.md` (đang làm tới đâu, việc tiếp theo).
+2. Đọc `du-an/TIEN_DO.md` (đang làm tới đâu, việc tiếp theo), `du-an/CHIA_VIEC.md` (ai làm gì) và `du-an/SO_TAY_MAY.md`.
 3. Khi cần kiến thức nền, xem `huong-dan/` (đặc biệt `05_Chon_Pham_Vi_Va_Kien_Truc.md`).
 4. Nói ngắn cho sinh viên: đang ở bước nào, việc tiếp theo là gì, mất khoảng bao lâu.
 

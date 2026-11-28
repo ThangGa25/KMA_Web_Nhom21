@@ -24,6 +24,7 @@ Nó có hai việc:
 ```
 BTL_Cloud_Gaming_Huong_Dan/
 ├── README.md              ← bạn đang đọc
+├── TRO_LY.md              ← hồ sơ trợ lý Mây (AI nhập vai, xem mục cuối)
 ├── CLAUDE.md              ← quy tắc cho Claude Code (AI tự đọc)
 ├── AGENTS.md              ← quy tắc chung cho mọi AI (Codex, Copilot, Cursor...)
 ├── .gitignore             ← danh sách file KHÔNG đưa lên GitHub
@@ -47,6 +48,12 @@ BTL_Cloud_Gaming_Huong_Dan/
 ```
 
 Code của các bạn sẽ nằm trong thư mục `code/` (AI sẽ tạo khi bắt đầu làm).
+
+---
+
+## Trợ lý Mây
+Mở thư mục bằng Claude Code là có **Mây** – trợ lý riêng của nhóm: trả lời mọi câu hỏi, hướng dẫn code, nhắc hạn, giữ bảng chia việc, tập vấn đáp. Câu đầu tiên chỉ cần: *"Chào Mây, mình là <tên>."*
+Dùng claude.ai hoặc ChatGPT thay vì Claude Code: xem `TRO_LY.md` mục 8.
 
 ---
 

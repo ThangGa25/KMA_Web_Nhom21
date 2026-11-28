@@ -1,0 +1,106 @@
+# CHIA VIỆC NHÓM 21 (Mây soạn 27/11/2026 – nhóm sửa và chốt)
+
+## Tóm tắt 3 dòng
+
+- Mây khuyên **cách lai**: phần stream chia theo **chuyên môn** (cách 1, để hiểu sâu); phần website chia theo **tính năng trọn gói** (cách 2, để ai cũng chạm đủ frontend–backend–database).
+- Nhược điểm "chỉ hiểu phần mình" được chữa bằng 3 luật: **bạn kèm**, **giải thích lại**, **giao ước chung**.
+- Hạn 03/12 là báo cáo **tiến độ**: mục tiêu mức 1 + video stream mức 2 (xem mục 5, bản speedrun 28/11).
+
+---
+
+## 1. Mây nhận xét hai cách các bạn đưa ra
+
+|             | Cách 1: mỗi người một mảng                                    | Cách 2: ai cũng chạm mỗi phần                                          |
+| ----------- | ------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Hợp với     | Phần **khó, sâu**: WebRTC, signaling, điều khiển              | Phần **dễ, lặp lại**: các trang web, đăng nhập, danh sách game         |
+| Rủi ro thật | Vấn đáp: thầy hỏi Phúc về stream mà Phúc chỉ biết "ối dồi" 😅 | Hai người sửa cùng file → loạn Git; không ai chịu trách nhiệm phần nào |
+
+Cả hai đều đúng một nửa. Vì vậy: **dùng mỗi cách cho đúng loại việc**.
+
+## 2. Cách lai: "Chủ trì + Bạn kèm"
+
+### 2a. Phần stream (lõi, khó) – chia theo chuyên môn
+
+| Mảng                | Chủ trì | Bạn kèm | Gồm những gì                                                                                            | File                                     |
+| ------------------- | ------- | ------- | ------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| **Stream** (hình)   | Thăng   | Thắng   | Host chia sẻ màn hình, Player hiện video, đo FPS/độ trễ                                                 | `public/host.*`, `public/player.*`       |
+| **Kết nối**         | Phúc    | Thăng   | Server Express, Socket.IO, tạo phòng/mã phòng, chuyển offer/answer/ICE; sau này: đưa lên mạng (mức 2.5) | `server/index.js`, `server/signaling.js` |
+| **Truyền thao tác** | Thắng   | Phúc    | Bắt phím/chuột ở Player, gửi qua DataChannel, host nhận; sau này: agent bấm phím thật (mức 3)           | `public/input.js`, `agent/`              |
+
+**Chủ trì** = người viết chính, chịu trách nhiệm phần đó chạy.
+**Bạn kèm** = đọc mọi thay đổi của chủ trì, chạy thử, và **phải tự demo + giải thích được** phần đó. Xoay vòng nên ai cũng hiểu sâu 2 mảng.
+
+### 2b. Phần website (làm song song, xong trước 03/12) – chia theo tính năng trọn gói
+
+Mỗi người làm **một tính năng từ đầu đến cuối**: trang HTML + CSS + API + bảng database.
+| Tính năng | Người làm |
+|---|---|
+| Danh sách game + chi tiết + tìm kiếm/lọc (bảng `games`) | Thắng |
+| Đăng ký / đăng nhập / đăng xuất (bảng `users`) | Phúc |
+| Trang chủ, menu, CSS chung | Thắng |
+| Trang cá nhân + lịch sử chơi (bảng `lich_su_choi`) – sau 03/12 | Thăng |
+→ Ai cũng tự tay làm đủ một vòng web, đúng ý "vừa học vừa làm" của cách 2, mà không ai giẫm file của ai.
+
+> Nhóm có người thứ 4: chủ trì **website + database** và kèm phần Kết nối. Người thứ 5: **kiểm thử + báo cáo**, kèm phần Truyền thao tác.
+
+## 3. Ba luật chữa nhược điểm
+
+1. **Bạn kèm duyệt trước khi gộp.** Không gộp vào `main` khi bạn kèm chưa chạy thử.
+2. **Giải thích lại (15 phút, cuối mỗi tuần):** chủ trì giải thích phần mình → bạn kèm giải thích lại bằng lời của mình → người thứ ba hỏi 2 câu. Bạn kèm không giải thích lại được = phần đó **chưa xong**. (Mây có thể đóng vai người hỏi: `mau/PROMPT_MAU.md` mục 7.)
+3. **Giao ước chung** (mục 4): các mảng nói chuyện với nhau bằng đúng tên tin nhắn và dạng dữ liệu đã thống nhất → mỗi người làm riêng vẫn ghép khớp, không "loạn".
+
+## 4. Giao ước giữa các mảng (chốt trước khi code, đổi thì báo cả nhóm)
+
+**Tin nhắn Socket.IO** (Phúc làm phía server, Thăng và Thắng dùng):
+| Tên | Ai gửi → ai | Dữ liệu |
+|---|---|---|
+| `tao-phong` | Host → server | `{}` → server trả `{ maPhong: "AB12CD" }` |
+| `vao-phong` | Player → server | `{ maPhong }` → trả `{ ok: true }` hoặc `{ ok: false, loi: "Sai mã phòng" }` |
+| `co-nguoi-vao` | server → Host | `{ playerId }` |
+| `offer` / `answer` | Host ↔ Player (qua server) | `{ sdp }` |
+| `ice` | Host ↔ Player (qua server) | `{ candidate }` |
+| `roi-phong` | server → bên còn lại | `{}` |
+
+**Dữ liệu thao tác qua DataChannel tên `input`** (Thắng làm, Thăng hiển thị ở Host):
+
+```json
+{ "type": "key",   "key": "w", "down": true }
+{ "type": "mouse", "x": 0.52, "y": 0.31, "button": 0, "down": true }
+```
+
+`x`, `y` là tỉ lệ 0–1 theo khung video (không phải pixel), để máy khác độ phân giải vẫn đúng.
+
+## 5. Kế hoạch speedrun tới 03/12 (báo cáo TIẾN ĐỘ – chốt 28/11, thay bản 27/11)
+
+**Mục tiêu:** mức 1 (website) + mức 2 phần **video** trong LAN. **Chưa làm** truyền phím/chuột (để sau 03/12).
+**Demo:** đăng ký → đăng nhập → tìm game → bấm Chơi → nhập mã phòng → máy thứ 2 thấy màn hình host.
+**Cấu trúc code:** Express + MVC có `src/` (QD-04), xem `code/README.md`. Mỗi file có dòng ghi ai làm.
+
+| Ngày | Thăng – Stream | Phúc – Kết nối + Tài khoản | Thắng – Giao diện + Game |
+|---|---|---|---|
+| T7 28/11 | ✅ Dựng khung `code/` (bước 0), đẩy lên GitHub | Cài Node + Git, clone, `npm install`, `npm start` thấy "Xin chào" | Như Phúc |
+| CN 29/11 | `host.html`: `getDisplayMedia` hiện màn hình | **`room.socket.js`**: tao-phong, vao-phong, offer/answer/ice (ưu tiên số 1) | Trang chủ, menu, `main.css` |
+| T2 30/11 | WebRTC qua signaling, 2 tab cùng máy thấy video | Bảng `users`, API đăng ký (bcrypt) | Bảng `games` + seed ~10 game, API + trang danh sách |
+| T3 01/12 | **Ghép 2 máy** (điểm phát điện thoại), hiện FPS, "Mất kết nối" | Đăng nhập/đăng xuất, middleware chặn trang; firewall + IP LAN | Chi tiết, tìm kiếm, lọc, nút Chơi → `player.html` |
+| T4 02/12 | Cả nhóm: chạy đủ kịch bản demo, quay video dự phòng, mỗi người 1–2 slide, tập giải thích chéo | | |
+| T5 03/12 | 🎤 Báo cáo tiến độ | | |
+
+**Xong khi:** Thăng – player thấy màn hình host, có số FPS · Phúc – sai mã phòng báo lỗi, đăng nhập sai báo "Sai mật khẩu" · Thắng – tìm "mario" chỉ hiện game có chữ mario.
+**Sau 03/12 chia lại:** truyền phím/chuột, trang cá nhân + lịch sử, mức 2.5, mức 3.
+
+## 6. Bài khởi động
+Bỏ trong bản speedrun: chạy được và đọc hiểu khung `code/` (ngày 28/11) thay cho bài khởi động.
+
+## 7. Lời thẳng của Mây về phạm vi
+
+Nhóm đã tích **cả mức 2.5 (online) và mức 3 (điều khiển thật)**. Làm được, vì hạn cuối là 31/12, nhưng:
+
+- Mức 2.5 cần thêm: đưa server lên mạng có `https`, và một **máy chủ TURN** (máy chuyển tiếp video khi hai mạng không nối thẳng được). Cách và dịch vụ cụ thể: hỏi Mây sau 03/12, Mây sẽ tra bản mới nhất.
+- Mức 2.5 + 3 = **cho người lạ điều khiển máy mình qua Internet**. Bắt buộc có mật khẩu phòng, agent chỉ bật lúc demo. Thầy rất hay hỏi điểm này.
+- Thứ tự an toàn: **2 (03/12) → website (mức 1) → 3 → 2.5**. Hết giờ thì bỏ từ cuối lên, vẫn còn bài hoàn chỉnh.
+
+## 8. Chốt
+
+- [ ] Cả nhóm đồng ý cách lai (hoặc sửa bảng 2a, 2b rồi đồng ý)
+- [ ] Điền tên vào cột "Người làm" trong `YEU_CAU.md` mục 6 và mục 1
+- [ ] Ghi `QD-04 | 27/11 | Chia việc kiểu lai Chủ trì + Bạn kèm | ...` vào `QUYET_DINH.md`

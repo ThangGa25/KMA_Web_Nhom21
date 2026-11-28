@@ -7,6 +7,7 @@
 |---|---|---|---|
 | **Mức 1 – Website dịch vụ** | Trang chủ, danh sách game (có tìm kiếm, lọc thể loại), chi tiết game, đăng ký/đăng nhập, trang cá nhân, nút "Chơi" mở trang chờ | Dễ | **Bắt buộc**, làm trước |
 | **Mức 2 – Stream thật trong LAN** | Máy host mở trang `host.html`, chia sẻ màn hình game; máy khác mở `player.html`, nhập mã phòng, xem video mượt; phím bấm từ player hiện lên ở host; hiển thị độ trễ, FPS | Trung bình | **Nên làm**, đây là điểm nhấn |
+| **Mức 2.5 – Stream qua Internet** | Như mức 2 nhưng hai máy ở hai mạng khác nhau. Cần đưa server lên mạng có `https` và một máy chủ **TURN** chuyển tiếp video | Khó | Sau khi mức 2 ổn; phải có mật khẩu phòng |
 | **Mức 3 – Điều khiển thật** | Một chương trình Node.js nhỏ chạy trên host nhận phím từ player và **bấm thật** vào game | Khó | Chỉ làm nếu còn ≥ 2 tuần và mức 2 đã ổn |
 
 Ghi mức nhóm chọn vào `du-an/YEU_CAU.md`.
