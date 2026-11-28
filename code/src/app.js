@@ -1,0 +1,33 @@
+// Điểm khởi động của server. Người làm: Thăng
+// Mỗi bạn làm xong phần mình thì thêm 1–2 dòng "gắn" vào đây (chỗ có chữ TODO).
+const path = require('path');
+const http = require('http');
+const express = require('express');
+const { Server } = require('socket.io');
+const config = require('./config');
+
+const app = express();
+
+// Cho phép server đọc dữ liệu JSON mà trình duyệt gửi lên (form đăng nhập, đăng ký...)
+app.use(express.json());
+
+// Thư mục public/: trình duyệt xin file nào thì trả file đó (HTML, CSS, JS, ảnh)
+app.use(express.static(path.join(__dirname, '..', 'public')));
+
+// TODO Phúc:  app.use('/api/auth',  require('./routes/auth.routes'));
+// TODO Thắng: app.use('/api/games', require('./routes/game.routes'));
+
+// API thử: kiểm tra server còn sống
+app.get('/api/ping', (req, res) => {
+  res.json({ ok: true, gio: new Date().toLocaleString('vi-VN') });
+});
+
+// Socket.IO cần chạy chung một "cổng" với Express, nên tạo server http bọc cả hai
+const server = http.createServer(app);
+const io = new Server(server);
+// TODO Phúc: require('./sockets/room.socket')(io);
+
+// '0.0.0.0' = nghe trên mọi mạng của máy, để máy khác cùng Wi-Fi vào được (cần cho mức 2)
+server.listen(config.port, '0.0.0.0', () => {
+  console.log(`Server chạy tại http://localhost:${config.port}`);
+});

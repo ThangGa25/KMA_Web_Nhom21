@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cloud Gaming – Nhóm 21</title>
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+  <!-- Trang chủ tạm. Thắng sẽ làm lại cho đẹp -->
+  <h1>Xin chào Nhóm 21 👋</h1>
+  <p>Server: <span id="trang-thai">đang kiểm tra...</span></p>
+
+  <script>
+    // Gọi API /api/ping để thử trang nói chuyện được với server
+    fetch('/api/ping')
+      .then(res => res.json())
+      .then(data => {
+        document.getElementById('trang-thai').textContent = 'OK lúc ' + data.gio;
+      })
+      .catch(() => {
+        document.getElementById('trang-thai').textContent = 'không kết nối được';
+      });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+-- Lệnh tạo bảng users, games (lich_su_choi để sau 03/12). Người làm: Phúc (users) + Thắng (games)
