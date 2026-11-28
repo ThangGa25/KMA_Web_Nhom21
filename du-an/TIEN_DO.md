@@ -1,11 +1,11 @@
 # TIẾN ĐỘ (AI cập nhật sau mỗi việc xong; mới nhất ở trên cùng)
 
 ## Bây giờ
-- **Đang ở bước:** ② Dựng khung code – xong khung `code/` (28/11)
-- **Việc tiếp theo:** Thăng đẩy code lên GitHub; Phúc + Thắng clone, `npm install`, `npm start`. 29/11: Thăng `host.html`, Phúc `room.socket.js`, Thắng trang chủ (xem CHIA_VIEC mục 5). **Hạn gần nhất: 03/12 báo cáo tiến độ – mức 1 + video mức 2.**
-- **Đang vướng:** (chưa có)
-
+- **Đang ở bước:** ③ Code các tính năng lõi (Signaling của Phúc đã xong)
+- **Việc tiếp theo:** Phúc báo Thăng chạy thử `room.socket.js` khi ghép `host.html`; Phúc xử lý lỗi cài `better-sqlite3` rồi làm bảng `users` và API đăng ký/đăng nhập. **Hạn gần nhất: 03/12 báo cáo tiến độ – mức 1 + video mức 2.**
+- **Đang vướng:** Máy Phúc chạy Node v24 + Visual Studio 18 bị lỗi `node-gyp` khi biên dịch `better-sqlite3` (đang tạm dùng `npm install --ignore-scripts` để làm Socket.IO trước; cần xử lý trước khi làm SQLite).
 ## Nhật ký
+- 2026-11-28 | Phúc + Mây | Xong signaling Socket.IO trong `src/sockets/room.socket.js` (tao-phong, vao-phong, co-nguoi-vao, offer/answer, ice, roi-phong/disconnect) và gắn vào `src/app.js` | Thử: 2 tab trình duyệt qua Console tạo phòng, báo lỗi mã sai, vào mã đúng, chuyển offer/answer/ice 2 chiều, Player thoát giữ phòng, Host thoát xóa phòng | Tiếp: xử lý cài `better-sqlite3`, tạo bảng `users` và API đăng ký
 - 2026-11-28 | Thăng + Mây | Dựng khung `code/` kiểu MVC (QD-04), cài express, socket.io, better-sqlite3, bcrypt, express-session, dotenv; chốt chia việc speedrun (QD-05) | Thử: trong `code` gõ `npm start`, mở http://localhost:3000 thấy "Xin chào Nhóm 21" + "Server: OK lúc..." | Tiếp: đẩy lên GitHub, mỗi người clone về chạy
 - 2026-11-27 | Cả nhóm | Khởi tạo Git cho thư mục hướng dẫn, kiểm tra `.gitignore` và chuẩn bị đưa lên GitHub | Thử: `git status` thấy nhánh `main` và các file hướng dẫn | Tiếp: điền `du-an/YEU_CAU.md`
 <!-- Mẫu một dòng:
@@ -15,6 +15,7 @@
 ## Ca thử đã chạy
 | Ngày | Tính năng | Làm gì | Mong đợi | Kết quả |
 |---|---|---|---|---|
+| 2026-11-28 | Signaling (`room.socket.js`) | Dùng 2 tab Console: tạo phòng, nhập mã sai/đúng, gửi offer/answer/ice, F5 thoát Player rồi Host | Mã sai báo "Sai mã phòng", mã đúng báo Host, chuyển tin 2 chiều, Player rời giữ phòng, Host rời xóa phòng | Đạt |
 
 ## Số đo stream (mức 2)
 | Ngày | Mạng | Độ phân giải | FPS | Độ trễ (ms) | Ghi chú |

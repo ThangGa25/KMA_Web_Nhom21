@@ -25,7 +25,7 @@ app.get('/api/ping', (req, res) => {
 // Socket.IO cần chạy chung một "cổng" với Express, nên tạo server http bọc cả hai
 const server = http.createServer(app);
 const io = new Server(server);
-// TODO Phúc: require('./sockets/room.socket')(io);
+require('./sockets/room.socket')(io);
 
 // '0.0.0.0' = nghe trên mọi mạng của máy, để máy khác cùng Wi-Fi vào được (cần cho mức 2)
 server.listen(config.port, '0.0.0.0', () => {
