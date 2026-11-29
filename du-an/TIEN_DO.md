@@ -1,11 +1,12 @@
 # TIẾN ĐỘ (AI cập nhật sau mỗi việc xong; mới nhất ở trên cùng)
 
 ## Bây giờ
-- **Đang ở bước:** ③ Code các tính năng lõi – Phúc xong Signaling + Tài khoản (đã lên GitHub). Thắng xong trang chủ + menu + `main.css` + `main.js` (đã đẩy lên GitHub). Thăng: `host.html` (chưa thấy trên GitHub).
-- **Việc tiếp theo:** Thắng làm bảng `games` + seed + API + trang danh sách (30/11) và thử trạng thái đã đăng nhập trên trang chủ · Phúc cấu hình IP LAN + tường lửa để ghép stream 2 máy với Thăng · Thăng `host.html` + WebRTC. **Hạn gần nhất: 03/12 báo cáo tiến độ – mức 1 + video mức 2 (còn 4 ngày).**
-- **Đang vướng / cần chốt:** Chưa thử trạng thái đã đăng nhập trên trang chủ (`index.html` dùng `auth.js`).
+- **Đang ở bước:** ③ Code các tính năng lõi – Phúc xong Signaling + Tài khoản (đã lên GitHub). Thắng xong trang chủ PlayNOW bản nâng cấp (`index.html`, `main.css`, `main.js`, 5 ảnh game `public/img/`). Thăng: `host.html` (chưa thấy trên GitHub).
+- **Việc tiếp theo:** Thắng làm bảng `games` + seed + API + trang danh sách/chi tiết (`games.html`, `game.html`) (lịch 30/11) và kiểm tra lại nút Sáng/Tối + trạng thái đăng nhập · Phúc cấu hình IP LAN + tường lửa để ghép stream 2 máy với Thăng · Thăng `host.html` + WebRTC. **Hạn gần nhất: 03/12 báo cáo tiến độ – mức 1 + video mức 2 (còn 3 ngày).**
+- **Đang vướng / cần chốt:** Chưa chạy thử lại bản sửa nút Sáng/Tối ở chế độ tối và trạng thái đã đăng nhập trên trang chủ; `game.html` chưa có nội dung nên nút `Chi tiết ›` và xúc sắc chưa dẫn sang trang chi tiết thật.
 
 ## Nhật ký
+- 2026-11-30 | Thắng + Mây | Nâng cấp trang chủ (`index.html`, `main.css`, `main.js`, `public/img/`): thay khung giả lập bằng Showcase 5 game miễn phí + nút `Chi tiết ›`, thêm menu `Top`/`Thịnh hành`/`Thể loại` (bảng 3 cột có tìm nhanh), hộp tìm kiếm làm mờ nền, xúc sắc chọn ngẫu nhiên, đổi ngôn ngữ Việt/Anh, Sáng/Tối và nút cuộn lên đầu trang | Thử: mở trình duyệt thấy Showcase, tìm kiếm, lá cờ, mũi tên và đã góp ý sửa lệch; bản sửa cuối cho nút Sáng/Tối (mode tối) chưa chạy thử lại | Tiếp: bảng `games` + seed + API + trang `games.html`/`game.html` (30/11)
 - 2026-11-29 | Thắng + Mây | Thiết kế mới hoàn toàn trang chủ PlayNOW (`index.html`, `main.css`): thanh điều hướng trên cùng kính mờ, màu tối + cyan/tím gaming, hero 2 cột kèm khung giả lập màn hình stream, 3 bước chơi + thể loại; `main.js` tô sáng menu, dùng lại `auth.js` (đã đẩy lên GitHub) | Thử: mở http://localhost:3000, Ctrl+F5 → hiển thị cân đối, sắc nét | Tiếp: bảng `games` + seed + API + trang danh sách (30/11). Chưa thử: trạng thái đã đăng nhập trên trang chủ
 - 2026-11-29 | Thắng + Mây | Kéo 5 commit của Phúc về (lỗi pull vì cùng sửa TIEN_DO.md chưa commit → `git restore` file đó rồi pull lại). Server vẫn chạy với code mới | Thử: `npm start` → `/api/ping` OK, `/pages/login.html` mở được | Tiếp: trang chủ + menu + `main.css`
 - 2026-11-28 | Thắng + Mây | Thắng chạy được khung code trên máy mình (Node 26.13). Lần `npm install` đầu lỗi better-sqlite3, lần sau OK | Thử: `npm start` → http://localhost:3000 thấy "Xin chào Nhóm 21" | Tiếp: trang chủ + menu + `main.css`
