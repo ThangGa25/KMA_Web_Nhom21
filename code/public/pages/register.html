@@ -1,1 +1,49 @@
 <!-- Trang đăng ký. Người làm: Phúc -->
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng ký – Cloud Gaming Nhóm 21</title>
+  <!-- Dùng chung CSS của Thắng (khi Thắng xong main.css, trang này sẽ tự ăn giao diện) -->
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+  <nav>
+    <a href="/">Trang chủ</a> |
+    <a href="/pages/login.html">Đăng nhập</a>
+  </nav>
+
+  <main>
+    <h1>Đăng ký tài khoản</h1>
+
+    <form id="form-dang-ky">
+      <p>
+        <label for="username">Tên đăng nhập (ít nhất 3 ký tự):</label><br>
+        <input type="text" id="username" name="username" required minlength="3" autocomplete="username">
+      </p>
+
+      <p>
+        <label for="password">Mật khẩu (ít nhất 6 ký tự):</label><br>
+        <input type="password" id="password" name="password" required minlength="6" autocomplete="new-password">
+      </p>
+
+      <p>
+        <label for="confirm-password">Nhập lại mật khẩu:</label><br>
+        <input type="password" id="confirm-password" name="confirm-password" required minlength="6" autocomplete="new-password">
+      </p>
+
+      <p>
+        <button type="submit">Đăng ký</button>
+      </p>
+    </form>
+
+    <!-- Nơi auth.js ghi thông báo thành công hoặc lỗi -->
+    <p id="thong-bao"></p>
+
+    <p>Đã có tài khoản? <a href="/pages/login.html">Đăng nhập ngay</a></p>
+  </main>
+
+  <script src="/js/auth.js"></script>
+</body>
+</html>

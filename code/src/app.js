@@ -6,13 +6,14 @@ const express = require('express');
 const session = require('express-session');
 const { Server } = require('socket.io');
 const config = require('./config');
+const { yeuCauDangNhapTrang } = require('./middlewares/auth.middleware');
 
 const app = express();
 
 // Cho phép server đọc dữ liệu JSON mà trình duyệt gửi lên (form đăng nhập, đăng ký...)
 app.use(express.json());
 
-// Bật phiên đăng nhập (phải đặt TRƯỚC các route dùng req.session)
+// 1. Bật phiên đăng nhập TRƯỚC (để cả bước chặn trang lẫn API phía dưới đều đọc được req.session)
 app.use(
   session({
     secret: config.sessionSecret, // Đọc khóa bí mật từ .env, không ghi cứng vào code
@@ -24,10 +25,16 @@ app.use(
     },
   })
 );
-// Thư mục public/: trình duyệt xin file nào thì trả file đó (HTML, CSS, JS, ảnh)
+
+// 2. Chặn các trang cần đăng nhập TRƯỚC khi express.static gửi file HTML ra ngoài
+app.get('/pages/host.html', yeuCauDangNhapTrang);
+app.get('/pages/player.html', yeuCauDangNhapTrang);
+
+// 3. Thư mục public/: trình duyệt xin file nào thì trả file đó (HTML, CSS, JS, ảnh)
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
-app.use('/api/auth',  require('./routes/auth.routes'));
+// 4. Các đường dẫn API
+app.use('/api/auth', require('./routes/auth.routes'));
 // TODO Thắng: app.use('/api/games', require('./routes/game.routes'));
 
 // API thử: kiểm tra server còn sống
