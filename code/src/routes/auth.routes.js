@@ -2,8 +2,13 @@
 const express = require('express');
 const router = express.Router();
 const authController = require('../controllers/auth.controller');
+const { yeuCauDangNhap } = require('../middlewares/auth.middleware');
 
-// Khi trình duyệt gửi yêu cầu POST tới /api/auth/dang-ky -> gọi hàm dangKy
 router.post('/dang-ky', authController.dangKy);
+router.post('/dang-nhap', authController.dangNhap);
+router.post('/dang-xuat', authController.dangXuat);
+
+// Gắn yeuCauDangNhap đứng chắn trước layThongTinToi: chưa đăng nhập là bị chặn 401 ngay
+router.get('/me', yeuCauDangNhap, authController.layThongTinToi);
 
 module.exports = router;

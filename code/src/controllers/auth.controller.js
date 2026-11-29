@@ -41,3 +41,70 @@ async function dangKy(req, res) {
 module.exports = {
   dangKy,
 };
+
+// Xử lý POST /api/auth/dang-nhap
+async function dangNhap(req, res) {
+  try {
+    const username = (req.body?.username || '').trim();
+    const password = req.body?.password || '';
+
+    if (!username || !password) {
+      return res.status(400).json({ ok: false, loi: 'Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu' });
+    }
+
+    // 1. Tìm tài khoản trong SQLite theo username
+    const user = User.timTheoUsername(username);
+    if (!user) {
+      return res.status(401).json({ ok: false, loi: 'Tài khoản không tồn tại' });
+    }
+
+    // 2. So sánh mật khẩu người dùng gõ với chuỗi password_hash lưu trong database
+    const dungMatKhau = await bcrypt.compare(password, user.password_hash);
+    if (!dungMatKhau) {
+      return res.status(401).json({ ok: false, loi: 'Sai mật khẩu' });
+    }
+
+    // 3. Lưu thông tin cơ bản (KHÔNG lưu password_hash) vào session trên server
+    req.session.user = {
+      id: user.id,
+      username: user.username,
+    };
+
+    return res.json({ ok: true, user: req.session.user });
+  } catch (err) {
+    console.error('Lỗi đăng nhập:', err);
+    return res.status(500).json({ ok: false, loi: 'Lỗi server khi đăng nhập' });
+  }
+}
+
+// Xử lý GET /api/auth/me (trả về tài khoản đang đăng nhập)
+function layThongTinToi(req, res) {
+  // Dùng timTheoId trong model (hàm này cố tình bỏ cột password_hash cho an toàn)
+  const user = User.timTheoId(req.session.user.id);
+  if (!user) {
+    return res.status(401).json({ ok: false, loi: 'Phiên đăng nhập không còn hợp lệ' });
+  }
+  return res.json({ ok: true, user });
+}
+
+// Xử lý POST /api/auth/dang-xuat
+function dangXuat(req, res) {
+  // Xóa phiên làm việc trong bộ nhớ server
+  req.session.destroy((err) => {
+    if (err) {
+      console.error('Lỗi đăng xuất:', err);
+      return res.status(500).json({ ok: false, loi: 'Lỗi server khi đăng xuất' });
+    }
+
+    // Xóa luôn cookie connect.sid trên trình duyệt
+    res.clearCookie('connect.sid');
+    return res.json({ ok: true, thongBao: 'Đã đăng xuất thành công' });
+  });
+}
+
+module.exports = {
+  dangKy,
+  dangNhap,
+  layThongTinToi,
+  dangXuat,
+};

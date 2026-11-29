@@ -3,6 +3,7 @@
 const path = require('path');
 const http = require('http');
 const express = require('express');
+const session = require('express-session');
 const { Server } = require('socket.io');
 const config = require('./config');
 
@@ -11,6 +12,18 @@ const app = express();
 // Cho phép server đọc dữ liệu JSON mà trình duyệt gửi lên (form đăng nhập, đăng ký...)
 app.use(express.json());
 
+// Bật phiên đăng nhập (phải đặt TRƯỚC các route dùng req.session)
+app.use(
+  session({
+    secret: config.sessionSecret, // Đọc khóa bí mật từ .env, không ghi cứng vào code
+    resave: false,                // Không lưu lại session nếu không có gì thay đổi
+    saveUninitialized: false,     // Khách vãng lai chưa đăng nhập thì chưa tạo session rác
+    cookie: {
+      httpOnly: true,             // Chặn JavaScript trên trình duyệt đọc trộm cookie phiên
+      maxAge: 24 * 60 * 60 * 1000, // Giữ đăng nhập trong 1 ngày (tính bằng mili-giây)
+    },
+  })
+);
 // Thư mục public/: trình duyệt xin file nào thì trả file đó (HTML, CSS, JS, ảnh)
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
