@@ -1,26 +1,190 @@
 <!doctype html>
+<!-- Trang chủ PlayNOW (Thiết kế mới: thanh điều hướng trên cùng, hiện đại, phong cách Cloud Gaming).
+     Người làm: Thắng -->
 <html lang="vi">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cloud Gaming – Nhóm 21</title>
+  <title>PlayNOW – Cloud Gaming Thế Hệ Mới</title>
   <link rel="stylesheet" href="/css/main.css">
 </head>
 <body>
-  <!-- Trang chủ tạm. Thắng sẽ làm lại cho đẹp -->
-  <h1>Xin chào Nhóm 21 👋</h1>
-  <p>Server: <span id="trang-thai">đang kiểm tra...</span></p>
 
-  <script>
-    // Gọi API /api/ping để thử trang nói chuyện được với server
-    fetch('/api/ping')
-      .then(res => res.json())
-      .then(data => {
-        document.getElementById('trang-thai').textContent = 'OK lúc ' + data.gio;
-      })
-      .catch(() => {
-        document.getElementById('trang-thai').textContent = 'không kết nối được';
-      });
-  </script>
+  <!-- ===== 1. THANH ĐIỀU HƯỚNG TRÊN CÙNG (NAVBAR) ===== -->
+  <header class="thanh-tren">
+    <div class="khung-giua hang-ngang">
+      <!-- Logo -->
+      <a href="/" class="logo">
+        <span class="logo-icon">▶</span>
+        <span>PLAY<b>NOW</b></span>
+      </a>
+
+      <!-- Menu chính -->
+      <nav class="menu">
+        <a href="/">Trang chủ</a>
+        <a href="/pages/games.html">Thư viện game</a>
+        <a href="/pages/player.html">Chơi ngay</a>
+      </nav>
+
+      <!-- Ô tìm game: gõ rồi Enter -> chuyển sang games.html?q=... -->
+      <form class="o-tim" action="/pages/games.html" method="get">
+        <input type="search" name="q" placeholder="Tìm game...">
+      </form>
+
+      <!-- Khu tài khoản (auth.js của Phúc tự điền khi đã đăng nhập).
+           Giữ liền trước .nut-khach để CSS tự ẩn 2 nút Đăng nhập/Đăng ký khi đã đăng nhập -->
+      <div class="tai-khoan">
+        <div id="khu-tai-khoan"></div>
+        <div class="nut-khach">
+          <a href="/pages/login.html" class="nut nut-vien">Đăng nhập</a>
+          <a href="/pages/register.html" class="nut nut-chinh">Đăng ký</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===== 2. PHẦN MỞ ĐẦU (HERO) 2 CỘT ===== -->
+    <section class="hero">
+      <div class="khung-giua hero-luoi">
+
+        <!-- Cột trái: Chữ giới thiệu + nút bấm -->
+        <div class="hero-trai">
+          <span class="nhan-live">● STREAM TRỰC TIẾP · KHÔNG CẦN CÀI ĐẶT</span>
+
+          <h1 class="tieu-de">
+            CHIẾN GAME<br>
+            <span class="chu-noi">ĐỈNH CAO</span> TRÊN WEB
+          </h1>
+
+          <p class="mo-ta">
+            Biến mọi trình duyệt thành máy chơi game mạnh mẽ. Kết nối phòng stream,
+            trải nghiệm mượt mà 60 FPS ngay trong mạng nội bộ mà không cần tải game.
+          </p>
+
+          <div class="hang-nut">
+            <a href="/pages/player.html" class="nut nut-chinh nut-to">Vào phòng chơi ngay →</a>
+            <a href="/pages/games.html" class="nut nut-vien nut-to">Xem thư viện game</a>
+          </div>
+
+          <!-- 3 chỉ số nổi bật -->
+          <div class="thong-so">
+            <div>
+              <strong>60 FPS</strong>
+              <span>Hình ảnh mượt mà</span>
+            </div>
+            <div>
+              <strong>WebRTC</strong>
+              <span>Độ trễ cực thấp</span>
+            </div>
+            <div>
+              <strong>0 MB</strong>
+              <span>Không cần tải về</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cột phải: Khung giả lập màn hình đang stream game -->
+        <div class="hero-phai">
+          <div class="man-hinh-ao">
+            <div class="man-hinh-tren">
+              <span class="cham-do">● LIVE</span>
+              <span class="thong-tin-stream">1080p · 60 FPS · 12 ms</span>
+            </div>
+
+            <div class="man-hinh-giua">
+              <div class="tay-cam">🎮</div>
+              <p class="ten-phong-ao">PHÒNG STREAM: <b>AB12CD</b></p>
+              <p class="trang-thai-ao">Sẵn sàng kết nối Host → Player</p>
+            </div>
+
+            <div class="man-hinh-duoi">
+              <span>⌨ Bàn phím & Chuột</span>
+              <span class="badge-lan">Mạng LAN</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===== 3. CÁCH HOẠT ĐỘNG (3 BƯỚC) ===== -->
+    <section class="phan-muc">
+      <div class="khung-giua">
+        <div class="dau-muc">
+          <p class="nhan-nho">QUY TRÌNH ĐƠN GIẢN</p>
+          <h2>Chơi game chỉ với 3 bước</h2>
+        </div>
+
+        <div class="luoi-3">
+          <article class="the">
+            <span class="so-buoc">01</span>
+            <h3>Chọn tựa game</h3>
+            <p>Khám phá danh sách game miễn phí trong thư viện, xem mô tả và chọn trò bạn thích.</p>
+          </article>
+
+          <article class="the">
+            <span class="so-buoc">02</span>
+            <h3>Nhập mã phòng</h3>
+            <p>Máy chủ (Host) tạo phòng và gửi mã 6 ký tự. Bạn chỉ cần nhập mã để ghép kết nối.</p>
+          </article>
+
+          <article class="the">
+            <span class="so-buoc">03</span>
+            <h3>Bắt đầu chiến</h3>
+            <p>Video màn hình game truyền trực tiếp về trình duyệt với độ trễ thấp, chơi ngay lập tức.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 4. THỂ LOẠI NỔI BẬT ===== -->
+    <section class="phan-muc">
+      <div class="khung-giua">
+        <div class="dau-muc hang-giua">
+          <div>
+            <p class="nhan-nho">KHÁM PHÁ</p>
+            <h2>Thể loại phổ biến</h2>
+          </div>
+          <a href="/pages/games.html" class="link-xem-het">Xem tất cả game →</a>
+        </div>
+
+        <div class="luoi-4">
+          <a href="/pages/games.html" class="the-the-loai">
+            <span class="icon-the-loai">⚔</span>
+            <strong>Hành động</strong>
+            <span>Nhịp độ nhanh, kịch tính</span>
+          </a>
+          <a href="/pages/games.html" class="the-the-loai">
+            <span class="icon-the-loai">🏎</span>
+            <strong>Đua xe</strong>
+            <span>Tốc độ cao, phản xạ tốt</span>
+          </a>
+          <a href="/pages/games.html" class="the-the-loai">
+            <span class="icon-the-loai">🧩</span>
+            <strong>Giải đố</strong>
+            <span>Thư giãn, rèn tư duy</span>
+          </a>
+          <a href="/pages/games.html" class="the-the-loai">
+            <span class="icon-the-loai">👾</span>
+            <strong>Cổ điển</strong>
+            <span>Nhẹ nhàng, dễ chơi</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== 5. CHÂN TRANG ===== -->
+  <footer class="chan-trang">
+    <div class="khung-giua hang-giua">
+      <span>PLAY<b>NOW</b> · Cloud Gaming Nhóm 21</span>
+      <span class="chu-mo">HTML · CSS · JS · Node.js · WebRTC</span>
+    </div>
+  </footer>
+
+  <!-- auth.js (Phúc): hiện trạng thái đăng nhập. main.js (Thắng): tô sáng mục menu đang mở -->
+  <script src="/js/auth.js"></script>
+  <script src="/js/main.js"></script>
 </body>
 </html>

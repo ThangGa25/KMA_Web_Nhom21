@@ -1,10 +1,14 @@
 # TIẾN ĐỘ (AI cập nhật sau mỗi việc xong; mới nhất ở trên cùng)
 
 ## Bây giờ
-- **Đang ở bước:** ③ Code các tính năng lõi (Phúc đã xong 100% Signaling + trọn gói Tài khoản)
-- **Việc tiếp theo:** Phúc đẩy code lên GitHub, nhắn Thăng + Thắng kéo về ghép; sau đó Phúc cấu hình IP mạng LAN + tường lửa Windows để chuẩn bị ghép stream 2 máy với Thăng. **Hạn gần nhất: 03/12 báo cáo tiến độ – mức 1 + video mức 2.**
-- **Đang vướng:** (chưa có)
+- **Đang ở bước:** ③ Code các tính năng lõi – Phúc xong Signaling + Tài khoản (đã lên GitHub). Thăng: `host.html` (chưa thấy trên GitHub). Thắng: chưa bắt đầu trang chủ (bắt đầu 29/11 chiều).
+- **Việc tiếp theo:** Thắng trang chủ + menu + `main.css` (trễ so với lịch nửa ngày) · Phúc cấu hình IP LAN + tường lửa để ghép stream 2 máy với Thăng · Thăng `host.html` + WebRTC. **Hạn gần nhất: 03/12 báo cáo tiến độ – mức 1 + video mức 2 (còn 4 ngày).**
+- **Đang vướng / cần chốt:** `public/js/main.js` ghi Phúc làm, nhưng menu giao cho Thắng → Thắng làm menu, Phúc lo phần kiểm tra đăng nhập (Phúc đã làm trong `auth.js`, cần xem có trùng không).
+
 ## Nhật ký
+- 2026-11-29 | Thắng + Mây | Thiết kế mới hoàn toàn trang chủ PlayNOW (`index.html`, `main.css`): thanh điều hướng trên cùng kính mờ, màu tối + cyan/tím gaming, hero 2 cột kèm khung giả lập màn hình stream, 3 bước chơi + thể loại; `main.js` tô sáng menu, dùng lại `auth.js` | Thử: mở http://localhost:3000, Ctrl+F5 → hiển thị cân đối, sắc nét | Tiếp: bảng `games` + seed + API + trang danh sách (30/11). Chưa thử: trạng thái đã đăng nhập trên trang chủ
+- 2026-11-29 | Thắng + Mây | Kéo 5 commit của Phúc về (lỗi pull vì cùng sửa TIEN_DO.md chưa commit → `git restore` file đó rồi pull lại). Server vẫn chạy với code mới | Thử: `npm start` → `/api/ping` OK, `/pages/login.html` mở được | Tiếp: trang chủ + menu + `main.css`
+- 2026-11-28 | Thắng + Mây | Thắng chạy được khung code trên máy mình (Node 26.13). Lần `npm install` đầu lỗi better-sqlite3, lần sau OK | Thử: `npm start` → http://localhost:3000 thấy "Xin chào Nhóm 21" | Tiếp: trang chủ + menu + `main.css`
 - 2026-11-29 | Phúc + Mây | Hoàn thành trọn gói mảng Tài khoản: API `/api/auth/*` (`bcrypt` + `express-session`), giao diện `register.html` + `login.html` + `auth.js` (kèm trạng thái đăng nhập và nút Đăng xuất), middleware chặn API `401` và chặn trang `host.html`/`player.html` về `login.html` | Thử: đăng ký mới/trùng/lệch mật khẩu, đăng nhập sai báo "Sai mật khẩu", chưa đăng nhập vào `host.html`/`player.html` bị đẩy về `login.html`, đăng nhập xong vào được và bấm Đăng xuất thì bị chặn lại | Tiếp: cấu hình IP LAN + tường lửa để ghép 2 máy cùng Thăng
 - 2026-11-29 | Phúc + Mây | Xong toàn bộ backend tài khoản: `user.model.js`, API `/api/auth/dang-ky` (`bcrypt`), `/dang-nhap` (`express-session`), `/dang-xuat`, `/me` và `auth.middleware.js` | Thử: F12 Console thử đủ 5 bước (chưa đăng nhập bị chặn 401, đăng nhập sai báo "Sai mật khẩu", đăng nhập đúng có cookie `connect.sid` HttpOnly, gọi `/me` ra user, đăng xuất xong bị chặn lại 401) | Tiếp: kiểm tra khung `public/`, làm giao diện đăng ký/đăng nhập và chặn trang cần đăng nhập
 - 2026-11-29 | Phúc + Mây | Xong user.model.js và API đăng ký POST /api/auth/dang-ky (mã hóa mật khẩu bằng bcrypt) | Thử: F12 Console đăng ký mới trả 201, trùng tên trả 409, mật khẩu ngắn trả 400 | Tiếp: gắn express-session và làm API đăng nhập

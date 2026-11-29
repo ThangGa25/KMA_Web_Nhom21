@@ -108,7 +108,7 @@ async function hienTrangThaiTaiKhoan() {
     khuTaiKhoan.textContent = '';
 
     const chuTen = document.createElement('span');
-    chuTen.textContent = `Đang đăng nhập: ${data.user.username} `;
+    chuTen.textContent = data.user.username;
 
     const nutDangXuat = document.createElement('button');
     nutDangXuat.type = 'button';

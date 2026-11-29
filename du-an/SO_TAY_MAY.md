@@ -6,7 +6,7 @@
 | ----- | --------- | ------- | ---- | ------------------ | ------- |
 | Thăng | Stream    | Thắng   |      |                    | Hay dùng Mây; thích được đưa lựa chọn, không thích bị chốt sẵn |
 | Phúc  | Signaling + Tài khoản | Thăng |  |                    |         |
-| Thắng | Giao diện + Game | Phúc |   |                    |         |
+| Thắng | Giao diện + Game | Phúc |   | Mới hoàn toàn (28/11 tự nhận chưa có kiến thức gì) → giải thích từ số 0, ví dụ đời thường | Dùng terminal cmd |
 
 ## 2. Sở thích của nhóm
 
@@ -17,7 +17,13 @@
 - Git báo "dubious ownership" trên máy Thăng (thư mục .git do tài khoản khác tạo) → `git config --global --add safe.directory ...`
 - npm 11 cảnh báo bcrypt "install scripts not yet covered" – bcrypt vẫn chạy (đã thử 28/11).
 
+- `npm install` lỗi `better-sqlite3 ... node-gyp ... Could not find Visual Studio` + `EPERM` (máy Thắng, Node 26) → cả lượt cài bị hủy nên `Cannot find module 'express'`. Gói 13.2.0 CÓ sẵn `prebuilds/win32-x64.node`; tắt/mở lại VS Code rồi `npm install` lại là được, không cần cài Visual Studio. Không chắc nguyên nhân gốc (có thể file bị khóa).
+- PowerShell báo "running scripts is disabled" khi gõ `npm` → dùng `npm.cmd` hoặc terminal cmd.
+- `git pull` báo "Your local changes ... would be overwritten" (29/11, Thắng): nhiều người cùng sửa `du-an/TIEN_DO.md`. Mẹo: **pull trước khi bắt đầu làm**, commit TIEN_DO ngay sau khi Mây cập nhật.
+
 ## 4. Nhật ký của Mây (mới nhất ở trên)
+
+- 2026-11-28 | Thắng vào phiên đầu, chạy được khung code. Thắng dùng terminal cmd.
 
 - 2026-11-28 | Thăng chỉnh: 03/12 chỉ là báo cáo tiến độ, mục tiêu mức 1 + video mức 2, chưa cần truyền thao tác; làm từ số 0. Chốt MVC + chia việc speedrun. Đã dựng khung code/.
 
