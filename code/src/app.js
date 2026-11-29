@@ -14,7 +14,7 @@ app.use(express.json());
 // Thư mục public/: trình duyệt xin file nào thì trả file đó (HTML, CSS, JS, ảnh)
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
-// TODO Phúc:  app.use('/api/auth',  require('./routes/auth.routes'));
+app.use('/api/auth',  require('./routes/auth.routes'));
 // TODO Thắng: app.use('/api/games', require('./routes/game.routes'));
 
 // API thử: kiểm tra server còn sống
