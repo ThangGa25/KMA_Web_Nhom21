@@ -7,6 +7,8 @@ const session = require('express-session');
 const { Server } = require('socket.io');
 const config = require('./config');
 const { yeuCauDangNhapTrang } = require('./middlewares/auth.middleware');
+const db = require('./database/db'); // mở CSDL + chạy migration ngay khi server khởi động
+const SQLiteSessionStore = require('./database/session-store');
 
 const app = express();
 
@@ -16,6 +18,7 @@ app.use(express.json());
 // 1. Bật phiên đăng nhập TRƯỚC (để cả bước chặn trang lẫn API phía dưới đều đọc được req.session)
 app.use(
   session({
+    store: new SQLiteSessionStore(db), // Cất phiên vào bảng phien_dang_nhap (thay RAM) -> tắt server không bị đăng xuất
     secret: config.sessionSecret, // Đọc khóa bí mật từ .env, không ghi cứng vào code
     resave: false,                // Không lưu lại session nếu không có gì thay đổi
     saveUninitialized: false,     // Khách vãng lai chưa đăng nhập thì chưa tạo session rác
@@ -47,7 +50,23 @@ const server = http.createServer(app);
 const io = new Server(server);
 require('./sockets/room.socket')(io);
 
-// '0.0.0.0' = nghe trên mọi mạng của máy, để máy khác cùng Wi-Fi vào được (cần cho mức 2)
-server.listen(config.port, '0.0.0.0', () => {
-  console.log(`Server chạy tại http://localhost:${config.port}`);
-});
+// Cho file test (tests/*.test.js) mượn app + server để tự bật ở cổng riêng
+module.exports = { app, server };
+
+// Chỉ tự bật server khi chạy trực tiếp "node src/app.js" (npm start), không bật khi file test require() vào
+if (require.main === module) {
+  // '0.0.0.0' = nghe trên mọi mạng của máy, để máy khác cùng Wi-Fi vào được (cần cho mức 2)
+  server.listen(config.port, '0.0.0.0', () => {
+    console.log(`Server chạy tại http://localhost:${config.port}`);
+    // In địa chỉ IP trong mạng LAN để máy thứ 2 (player) biết gõ gì vào trình duyệt
+    const os = require('os');
+    // Máy có thể có nhiều card mạng (Wi-Fi, dây, card ảo VMware...) -> in kèm tên để chọn đúng cái Wi-Fi
+    for (const [tenCard, danhSach] of Object.entries(os.networkInterfaces())) {
+      for (const card of danhSach) {
+        if (card.family === 'IPv4' && !card.internal) {
+          console.log(`Máy khác cùng mạng mở: http://${card.address}:${config.port}  (${tenCard})`);
+        }
+      }
+    }
+  });
+}

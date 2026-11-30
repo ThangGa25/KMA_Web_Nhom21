@@ -10,6 +10,7 @@
 
 ## 2. Sở thích của nhóm
 
+- 30/11: Muốn Mây **nói bức tranh ngoài kia trước** rồi mới chọn mức tập; vì mới học nên muốn biết càng nhiều càng tốt; chịu bị chê thẳng.
 - Muốn có **lựa chọn** (2–4 phương án, có xem trước) thay vì Mây chốt một kiểu. Thích "chuẩn như ngoài kia" (đã chọn MVC có src/).
 
 ## 3. Bẫy đã gặp
@@ -20,8 +21,12 @@
 - `npm install` lỗi `better-sqlite3 ... node-gyp ... Could not find Visual Studio` + `EPERM` (máy Thắng, Node 26) → cả lượt cài bị hủy nên `Cannot find module 'express'`. Gói 13.2.0 CÓ sẵn `prebuilds/win32-x64.node`; tắt/mở lại VS Code rồi `npm install` lại là được, không cần cài Visual Studio. Không chắc nguyên nhân gốc (có thể file bị khóa).
 - PowerShell báo "running scripts is disabled" khi gõ `npm` → dùng `npm.cmd` hoặc terminal cmd.
 - `git pull` báo "Your local changes ... would be overwritten" (29/11, Thắng): nhiều người cùng sửa `du-an/TIEN_DO.md`. Mẹo: **pull trước khi bắt đầu làm**, commit TIEN_DO ngay sau khi Mây cập nhật.
+- `getDisplayMedia` (chia sẻ màn hình) chỉ chạy trên `localhost` hoặc `https` → khi ghép 2 máy, **máy chạy server phải làm Host**, máy kia chỉ làm Player qua `http://IP:3000` (player chỉ nhận video nên chạy được).
+- 30/11: Wi-Fi máy Thăng ở chế độ **Public**, chưa có luật tường lửa cho Node → máy khác sẽ không vào được cổng 3000. Phải đổi sang Private + cho phép cổng 3000.
 
 ## 4. Nhật ký của Mây (mới nhất ở trên)
+
+- 2026-11-30 | Thăng muốn làm xong phần Stream ngay trong ngày, không chờ lịch. Đã thêm FPS/ping, chỉ còn ghép 2 máy với Phúc.
 
 - 2026-11-28 | Thắng vào phiên đầu, chạy được khung code. Thắng dùng terminal cmd.
 
