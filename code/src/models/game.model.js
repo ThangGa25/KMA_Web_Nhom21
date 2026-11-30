@@ -6,7 +6,7 @@ const COT_GAME = `
   g.id, g.slug, g.ten, g.mo_ta, g.mo_ta_chi_tiet, g.anh_bia,
   g.nha_phat_hanh, g.nha_phat_trien, g.nam_phat_hanh, g.cau_hinh_toi_thieu,
   g.do_tuoi, g.dieu_khien, g.che_do_choi, g.cua_hang, g.trang_chu_url,
-  g.created_at
+  g.ma_chay, g.created_at
 `;
 
 // Ghép mảng thể loại [{ ma, ten }] vào từng object game chỉ bằng 1 câu SQL bổ sung

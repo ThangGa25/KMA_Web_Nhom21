@@ -61,32 +61,44 @@ Mỗi người làm **một tính năng từ đầu đến cuối**: trang HTML 
 | `ice` | Host ↔ Player (qua server) | `{ candidate }` |
 | `roi-phong` | server → bên còn lại | `{}` |
 
-**Dữ liệu thao tác qua DataChannel tên `input`** (Thắng làm, Thăng hiển thị ở Host):
+**Dữ liệu thao tác qua DataChannel tên `input`** (Thăng làm trọn từ 30/11, QD-11 – thay bản cũ):
 
 ```json
-{ "type": "key",   "key": "w", "down": true }
-{ "type": "mouse", "x": 0.52, "y": 0.31, "button": 0, "down": true }
+{ "type": "key",   "code": "KeyW", "down": true }
+{ "type": "mouse", "button": 0, "down": true }
+{ "type": "pos",   "x": 0.52, "y": 0.31 }
+{ "type": "move",  "dx": 5, "dy": -3 }
+{ "type": "wheel", "dy": 100 }
+{ "type": "nha-het" }
 ```
 
-`x`, `y` là tỉ lệ 0–1 theo khung video (không phải pixel), để máy khác độ phân giải vẫn đúng.
+- `pos`: vị trí chuột, tỉ lệ 0–1 trên khung hình (chế độ **tuyệt đối**, mặc định – game 2D bấm vào ô). `move`: độ dịch (chế độ **khóa**, game 3D). Game nào dùng chế độ nào ghi ở `may-chu-game.json` (`"chuot": "khoa"`).
+- `nha-het`: nhả mọi phím/nút đang giữ (người chơi Alt+Tab, rời phòng, mất kết nối).
 
-## 5. Kế hoạch speedrun tới 03/12 (báo cáo TIẾN ĐỘ – chốt 28/11, thay bản 27/11)
+- `code` là **phím vật lý** (`e.code`, vd `KeyW`, `Space`, `ShiftLeft`), không dùng `e.key` vì bật Unikey/đổi bàn phím là `key` đổi theo.
+- `move` là **độ dịch chuột** (`e.movementX/Y`) khi khóa con trỏ (Pointer Lock) vào khung video – game 3D xoay camera theo độ dịch, không theo tọa độ.
+- Đường đi: Player → DataChannel → Host (Edge trên máy chủ) → Socket.IO (cùng máy) → **agent** trong server Node → `SendInput` của Windows → cửa sổ game. Trình duyệt không tự bấm phím hộ hệ điều hành được nên bắt buộc có agent.
 
-**Mục tiêu:** mức 1 (website) + mức 2 phần **video** trong LAN. **Chưa làm** truyền phím/chuột (để sau 03/12).
-**Demo:** đăng ký → đăng nhập → tìm game → bấm Chơi → nhập mã phòng → máy thứ 2 thấy màn hình host.
+## 5. Kế hoạch tới 03/12 – bản 30/11 (QD-11, thay bản speedrun 28/11)
+
+**Mục tiêu:** đến 03/12 có **cái khung cloud gaming chơi được**: mức 1 (website) + mức 2 (video LAN) + **mức 3 cơ bản (chuột + phím)**. Cloud gaming mà chỉ xem được thì không khác xem YouTube.
+**Demo:** đăng nhập → tìm game → bấm Chơi → máy chủ tự bật game → máy thứ 2 thấy hình **và bấm phím/chuột điều khiển được**.
+**Sau 03/12 là tối ưu:** bảo mật đầy đủ, online (mức 2.5), nhiều máy chủ.
 **Cấu trúc code:** Express + MVC có `src/` (QD-04), xem `code/README.md`. Mỗi file có dòng ghi ai làm.
 
-| Ngày | Thăng – Stream | Phúc – Kết nối + Tài khoản | Thắng – Giao diện + Game |
+| Ngày | Thăng – Stream + **Điều khiển (trọn gói)** | Phúc – Kết nối + Tài khoản | Thắng – Giao diện + Game |
 |---|---|---|---|
-| T7 28/11 | ✅ Dựng khung `code/` (bước 0), đẩy lên GitHub | Cài Node + Git, clone, `npm install`, `npm start` thấy "Xin chào" | Như Phúc |
-| CN 29/11 | `host.html`: `getDisplayMedia` hiện màn hình | **`room.socket.js`**: tao-phong, vao-phong, offer/answer/ice (ưu tiên số 1) | Trang chủ, menu, `main.css` |
-| T2 30/11 | WebRTC qua signaling, 2 tab cùng máy thấy video | Bảng `users`, API đăng ký (bcrypt) | Bảng `games` + seed ~10 game, API + trang danh sách |
-| T3 01/12 | **Ghép 2 máy** (điểm phát điện thoại), hiện FPS, "Mất kết nối" | Đăng nhập/đăng xuất, middleware chặn trang; firewall + IP LAN | Chi tiết, tìm kiếm, lọc, nút Chơi → `player.html` |
-| T4 02/12 | Cả nhóm: chạy đủ kịch bản demo, quay video dự phòng, mỗi người 1–2 slide, tập giải thích chéo | | |
+| T7–CN 28–29/11 | ✅ Khung `code/`, `host.html` | ✅ Signaling, tài khoản | ✅ Trang chủ, menu |
+| T2 30/11 | ✅ WebRTC 2 tab, FPS, máy chủ tự bật game · **Tối: thử bấm phím giả cách A** (PowerShell + SendInput, đã chốt) với It Takes Two | IP LAN + tường lửa | Seed ~10 game + API `/api/games` + trang danh sách |
+| T3 01/12 | Player bắt phím + chuột (Pointer Lock) → DataChannel `input` → host → agent → SendInput; chặn phím nguy hiểm; nhả hết phím khi người chơi rời | **Ghép 2 máy LAN** với Thăng; đọc code điều khiển (bạn kèm) | Chi tiết, tìm kiếm, lọc, nút Chơi → `player.html?game=<id>` |
+| T4 02/12 | Cả nhóm: chạy đủ kịch bản demo trên 2 máy, đo độ trễ "bấm → thấy", quay video dự phòng, mỗi người 1–2 slide, tập giải thích chéo | | |
 | T5 03/12 | 🎤 Báo cáo tiến độ | | |
 
-**Xong khi:** Thăng – player thấy màn hình host, có số FPS · Phúc – sai mã phòng báo lỗi, đăng nhập sai báo "Sai mật khẩu" · Thắng – tìm "mario" chỉ hiện game có chữ mario.
-**Sau 03/12 chia lại:** truyền phím/chuột, trang cá nhân + lịch sử, mức 2.5, mức 3.
+**Xong khi:** Thăng – máy Phúc bấm W thì nhân vật trên máy Thăng đi tới, di chuột thì camera xoay · Phúc – mở được `http://<IP>:3000` từ máy mình, giải thích lại được đường đi của 1 phím bấm · Thắng – tìm "mario" chỉ hiện game có chữ mario, nút Chơi bật đúng game.
+**Hết giờ thì bỏ từ cuối lên:** chuột xoay camera → chuột bấm → **giữ tối thiểu bàn phím**.
+**Bảo mật tối thiểu KHÔNG được để sau** (vì cho người khác bấm phím trên máy mình): chỉ người đã đăng nhập + đúng phiên mới gửi được thao tác; agent chỉ chạy khi có phiên; chặn phím Windows, Alt+Tab, Alt+F4, Ctrl+Esc; người chơi rời/mất mạng thì nhả hết phím (tránh kẹt phím).
+**Rủi ro:** chưa chắc It Takes Two nhận phím giả, và game này bắt buộc 2 người (1 bàn phím có thể không qua màn chọn nhân vật) → chuẩn bị thêm 1 game 1 người miễn phí để demo. Game demo phải là bản có bản quyền.
+**Sau 03/12 chia lại (tối ưu):** mật khẩu phòng + https, mức 2.5 (online, TURN), **nhiều máy chủ game thật (QD-13: laptop Thăng, Phúc, Thắng; chưa dùng máy ảo)** + hàng đợi khi hết máy, tay cầm ảo, chạy game trong tài khoản Windows riêng hoặc máy ảo, trang cá nhân + lịch sử.
 
 ## 6. Bài khởi động
 Bỏ trong bản speedrun: chạy được và đọc hiểu khung `code/` (ngày 28/11) thay cho bài khởi động.

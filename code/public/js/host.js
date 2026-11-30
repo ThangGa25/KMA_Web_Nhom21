@@ -21,9 +21,6 @@ const chuTrangThai = document.getElementById('chu-trang-thai');
 const nutChiaSe = document.getElementById('nut-chia-se');
 const nutDung = document.getElementById('nut-dung');
 
-// Kết nối Socket.IO tới server (hàm io() có sẵn nhờ file /socket.io/socket.io.js)
-const socket = io();
-
 // "Luồng" hình ảnh màn hình đang chia sẻ (null = chưa chia sẻ)
 let luongManHinh = null;
 
@@ -34,23 +31,56 @@ let ketNoi = null;
 // Mức 2.5 (khác mạng) sẽ thêm iceServers ở đây.
 const CAU_HINH_WEBRTC = { iceServers: [] };
 
+// ===== CHẾ ĐỘ TỰ ĐỘNG (30/11) =====
+// Người chơi bấm "Chơi" -> bộ điều phối (src/services/dieu-phoi.js) bật game rồi tự mở trang này kèm
+// ?phien=...&ve=... trong một Edge riêng. Edge đó được bật cờ tự chọn cửa sổ game, nên không ai phải bấm.
+// Không có 2 tham số này = chế độ tay như cũ (người ngồi máy host tự bấm Chia sẻ).
+const thamSoUrl = new URLSearchParams(location.search);
+const PHIEN = thamSoUrl.get('phien');
+const VE = thamSoUrl.get('ve'); // "vé" bí mật, chứng minh với server mình là trình duyệt máy chủ thật
+const tuDong = Boolean(PHIEN && VE);
+let henGioKetThuc = null; // người chơi rời mà không quay lại sau 30 giây -> kết thúc phiên, tắt game
+
+// Kết nối Socket.IO tới server (hàm io() có sẵn nhờ file /socket.io/socket.io.js).
+// Chế độ tự động: kèm vé ngay lúc kết nối -> server (input.socket.js) mới chịu nhận 'thao-tac' từ trang này.
+const socket = io(tuDong ? { auth: { phien: PHIEN, ve: VE } } : {});
+
+// Thao tác người chơi gửi tới qua DataChannel -> chuyển lên server cho agent bấm vào game.
+// Chế độ tay (người ngồi máy host tự chia sẻ) KHÔNG có agent: ai đó điều khiển máy mình mà không có phiên là nguy hiểm.
+function chuyenThaoTac(thaoTac) {
+  if (tuDong) socket.emit('thao-tac', thaoTac);
+}
+
+// Báo cho bộ điều phối: 'bao-cao' (mã phòng / lỗi) hoặc 'ket-thuc'
+function baoDieuPhoi(viec, duLieu = {}) {
+  if (!tuDong) return;
+  fetch(`/api/phien-choi/${PHIEN}/${viec}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ve: VE, ...duLieu }),
+  }).catch(() => {});
+}
+
 // Đổi chữ trạng thái + màu chấm tròn ('cho' = vàng, 'ok' = xanh, 'loi' = đỏ, '' = xám)
 function datTrangThai(noiDung, loai = '') {
   chuTrangThai.textContent = noiDung;
   oTrangThai.dataset.loai = loai;
 }
 
-// Khi bấm "Chia sẻ màn hình"
-nutChiaSe.addEventListener('click', async () => {
+// Khi bấm "Chia sẻ màn hình" (chế độ tay) hoặc ngay lúc mở trang (chế độ tự động)
+async function batDauChiaSe() {
   try {
     // 1. Xin trình duyệt quyền chia sẻ màn hình. Trình duyệt tự hiện hộp chọn
     //    (cả màn hình / một cửa sổ / một tab). Người dùng bấm Hủy -> nhảy xuống catch.
     luongManHinh = await navigator.mediaDevices.getDisplayMedia({
-      video: { frameRate: 60 }, // xin tối đa 60 khung hình/giây, máy yếu thì trình duyệt tự giảm
-      audio: false,             // bước 1 chưa cần tiếng
+      // Tối đa 60 khung hình/giây; giới hạn 1920x1080 vì màn hình độ phân giải cao (vd 2880x1800)
+      // làm máy nén video nặng mà mạng gửi không kịp -> giật. Máy yếu thì trình duyệt tự giảm tiếp.
+      video: { frameRate: 60, width: { max: 1920 }, height: { max: 1080 } },
+      audio: false, // chưa gửi tiếng
     });
   } catch (err) {
     datTrangThai('Bạn đã hủy hoặc trình duyệt không cho chia sẻ', 'loi');
+    baoDieuPhoi('bao-cao', { loi: 'Trình duyệt máy chủ không chia sẻ được cửa sổ game' });
     return;
   }
 
@@ -68,12 +98,18 @@ nutChiaSe.addEventListener('click', async () => {
   socket.emit('tao-phong', {}, (ketQua) => {
     oMaPhong.textContent = ketQua.maPhong;
     datTrangThai('Đang chờ người chơi vào phòng', 'cho');
+    baoDieuPhoi('bao-cao', { maPhong: ketQua.maPhong }); // tự động: người chơi nhận mã này, khỏi gõ tay
+    // Tự động: người chơi đã tắt trang trước khi kịp vào -> 60 giây không ai vào thì tắt game, nhường máy
+    if (tuDong) henGioKetThuc = setTimeout(() => baoDieuPhoi('ket-thuc'), 60 * 1000);
   });
-});
+}
+
+nutChiaSe.addEventListener('click', batDauChiaSe);
 
 // Server báo có người chơi vừa nhập đúng mã (giao ước: { playerId })
 socket.on('co-nguoi-vao', async () => {
   if (!luongManHinh) return; // phòng chỉ tồn tại khi đang chia sẻ, nhưng cứ kiểm tra cho chắc
+  clearTimeout(henGioKetThuc); // người chơi quay lại kịp -> không tắt game nữa
   dongKetNoi(); // lỡ còn kết nối cũ của người chơi trước thì đóng đi
 
   datTrangThai('Có người vào, đang kết nối video...', 'cho');
@@ -96,6 +132,20 @@ socket.on('co-nguoi-vao', async () => {
     if (trangThai === 'disconnected') datTrangThai('Mạng chập chờn, đang chờ người chơi kết nối lại...', 'cho');
     if (trangThai === 'failed') datTrangThai('Kết nối video thất bại (kiểm tra mạng/tường lửa)', 'loi');
   });
+
+  // 3b. Kênh dữ liệu "input" để nhận phím/chuột (QD-11). Phải tạo TRƯỚC createOffer để có trong offer.
+  //     ordered (đúng thứ tự) + mặc định gửi lại khi mất gói: mất tin "nhả phím W" là nhân vật chạy mãi.
+  const kenhInput = ketNoi.createDataChannel('input', { ordered: true });
+  kenhInput.addEventListener('message', (e) => {
+    let thaoTac;
+    try {
+      thaoTac = JSON.parse(e.data);
+    } catch {
+      return; // không phải JSON -> bỏ
+    }
+    chuyenThaoTac(thaoTac);
+  });
+  kenhInput.addEventListener('close', () => chuyenThaoTac({ type: 'nha-het' }));
 
   // 4. Tạo offer (bản mô tả: tôi gửi video loại gì, mã hóa ra sao) và gửi cho player
   const offer = await ketNoi.createOffer();
@@ -123,10 +173,17 @@ socket.on('ice', async ({ candidate }) => {
 socket.on('roi-phong', () => {
   dongKetNoi();
   datTrangThai('Người chơi đã rời. Đang chờ người mới', 'cho');
+  // Tự động: phòng là của riêng người chơi đó. Họ lỡ F5 thì có 30 giây quay lại, quá thì kết thúc phiên.
+  // (Ngoài kia cũng vậy: rớt mạng vài phút GeForce NOW mới xóa máy ảo của bạn.)
+  if (tuDong) {
+    clearTimeout(henGioKetThuc);
+    henGioKetThuc = setTimeout(() => baoDieuPhoi('ket-thuc'), 30 * 1000);
+  }
 });
 
 // Đóng kết nối WebRTC hiện tại (nếu có)
 function dongKetNoi() {
+  chuyenThaoTac({ type: 'nha-het' }); // người chơi đi rồi thì không phím nào được giữ nữa
   if (ketNoi) {
     ketNoi.close();
     ketNoi = null;
@@ -156,6 +213,14 @@ function dungChiaSe() {
   nutChiaSe.disabled = false;
   nutDung.disabled = true;
   datTrangThai('Đã dừng chia sẻ');
+  baoDieuPhoi('ket-thuc'); // tự động: cửa sổ game bị đóng (hình tự dừng) hoặc bấm Dừng -> dọn phiên
 }
 
 nutDung.addEventListener('click', dungChiaSe);
+
+// Chế độ tự động: không chờ ai bấm, chia sẻ luôn
+if (tuDong) {
+  nutChiaSe.hidden = true;
+  datTrangThai('Máy chủ tự động: đang chia sẻ cửa sổ game...', 'cho');
+  batDauChiaSe();
+}

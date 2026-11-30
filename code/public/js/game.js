@@ -135,17 +135,17 @@
       .map(
         (g) => `
         <article class="the-game">
-          <a href="/pages/game.html?game=${encodeURIComponent(g.slug)}" class="khung-anh-game">
-            <img src="${escapeHtml(g.anh_bia)}" alt="${escapeHtml(g.ten)}" loading="lazy">
+          <a href="/pages/game.html?game=${encodeURIComponent(g.slug || g.id)}" class="khung-anh-game">
+            ${g.anh_bia ? `<img src="${escapeHtml(g.anh_bia)}" alt="${escapeHtml(g.ten)}" loading="lazy">` : `<div class="anh-game-mac-dinh">${escapeHtml(g.ten)}</div>`}
           </a>
           <div class="noi-dung-the-game">
-            <div class="the-game-meta">${escapeHtml(g.nha_phat_hanh)} · ${escapeHtml(g.nam_phat_hanh)}</div>
+            <div class="the-game-meta">${escapeHtml(g.nha_phat_hanh || '')} · ${escapeHtml(g.nam_phat_hanh || '')}</div>
             <h3 class="the-game-ten">
-              <a href="/pages/game.html?game=${encodeURIComponent(g.slug)}">${escapeHtml(g.ten)}</a>
+              <a href="/pages/game.html?game=${encodeURIComponent(g.slug || g.id)}">${escapeHtml(g.ten)}</a>
             </h3>
             <div class="the-game-chan">
-              <a href="/pages/player.html?game=${encodeURIComponent(g.slug)}" class="nut nut-chinh">${escapeHtml(text.playNow)}</a>
-              <a href="/pages/game.html?game=${encodeURIComponent(g.slug)}" class="nut nut-vien">${escapeHtml(text.details)}</a>
+              <a href="${g.ma_chay ? `/pages/player.html?game=${encodeURIComponent(g.id)}` : '/pages/player.html'}" class="nut nut-chinh">${escapeHtml(text.playNow)}</a>
+              <a href="/pages/game.html?game=${encodeURIComponent(g.slug || g.id)}" class="nut nut-vien">${escapeHtml(text.details)}</a>
             </div>
           </div>
         </article>
@@ -154,19 +154,26 @@
       .join('');
   }
 
+  function anhGameAnToan(g) {
+    if (g.anh_bia) return g.anh_bia;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b2239"/><stop offset="100%" stop-color="#2b174f"/></linearGradient></defs><rect width="800" height="450" fill="url(#g)"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#00e5ff" font-family="Segoe UI, Arial, sans-serif" font-size="34" font-weight="bold">${escapeHtml(g.ten)}</text></svg>`;
+    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  }
+
   function veThongTinGame(g) {
     const text = t();
     gameHienTai = g;
     document.title = `${g.ten} – PlayNOW`;
     luuDaXem(g);
 
-    document.getElementById('chi-tiet-nen-mo').style.backgroundImage = `url('${g.anh_bia}')`;
+    const srcAnh = anhGameAnToan(g);
+    document.getElementById('chi-tiet-nen-mo').style.backgroundImage = `url('${srcAnh}')`;
     const anhChinh = document.getElementById('anh-bia-chinh');
-    anhChinh.src = g.anh_bia;
+    anhChinh.src = srcAnh;
     anhChinh.alt = g.ten;
 
     const anhGallery1 = document.getElementById('gallery-anh-1');
-    anhGallery1.src = g.anh_bia;
+    anhGallery1.src = srcAnh;
     anhGallery1.alt = g.ten;
 
     // Đường dẫn Breadcrumb
@@ -187,9 +194,11 @@
     document.getElementById('ten-game').textContent = g.ten;
     document.getElementById('mo-ta-ngan').textContent = truongGame(g, 'mo_ta') || '';
 
-    // Nút hành động chính & menu 3 chấm
+    // Link nút Chơi ngay: nếu game có ma_chay (tự bật được) thì gắn ?game=<id> cho player.js của Thăng
     document.getElementById('nut-choi-ngay').textContent = text.playBtn;
-    document.getElementById('nut-choi-ngay').href = `/pages/player.html?game=${encodeURIComponent(g.slug)}`;
+    document.getElementById('nut-choi-ngay').href = g.ma_chay
+      ? `/pages/player.html?game=${encodeURIComponent(g.id)}`
+      : '/pages/player.html';
     mucTaoShortcut.querySelector('span:last-child').textContent = text.addShortcut;
     mucVisitStore.querySelector('span:last-child').textContent = text.visitHome;
     mucVisitStore.href = g.trang_chu_url || '#';
@@ -305,7 +314,7 @@
     const text = t();
     const linkMoGame = `${window.location.origin}/pages/game.html?game=${encodeURIComponent(gameHienTai.slug)}`;
     keoIconGame.href = linkMoGame;
-    anhShortcutGame.src = gameHienTai.anh_bia;
+    anhShortcutGame.src = anhGameAnToan(gameHienTai);
     anhShortcutGame.alt = gameHienTai.ten;
     tenShortcutGame.textContent = text.shortcutSuffix(gameHienTai.ten);
 

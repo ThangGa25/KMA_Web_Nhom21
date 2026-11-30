@@ -10,6 +10,10 @@ node_modules/
 *.sqlite
 *.db
 
+# Cấu hình riêng của máy chủ game (đường dẫn .exe trên từng máy) + hồ sơ trình duyệt máy chủ tự mở
+may-chu-game.json
+.trinh-duyet-may-chu/
+
 # Rác của hệ điều hành và trình soạn thảo
 .DS_Store
 Thumbs.db

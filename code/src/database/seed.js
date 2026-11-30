@@ -204,14 +204,14 @@ const DANH_SACH_GAME = [
 ];
 
 /**
- * Nạp dữ liệu mẫu nếu bảng games đang trống, và đồng bộ thông tin chi tiết
- * cho các bản ghi game mẫu có sẵn trên máy đã chạy migration trước đó.
+ * Nạp dữ liệu mẫu 16 thể loại và 10 game của Thắng (không làm trùng 5 game tự bật
+ * đã được nạp ở migration 004 & 005). Dùng INSERT OR IGNORE nên chạy nhiều lần vẫn an toàn.
  */
 function napDuLieuMau(db) {
-  const { soGame } = db.prepare('SELECT COUNT(*) AS soGame FROM games').get();
-
   const themTheLoai = db.prepare('INSERT OR IGNORE INTO the_loai (ma, ten) VALUES (?, ?)');
+  const ganMaTheLoai = db.prepare('UPDATE the_loai SET ma = ? WHERE ten = ? AND ma IS NULL');
   const timTheLoaiId = db.prepare('SELECT id FROM the_loai WHERE ma = ?');
+
   const themGame = db.prepare(`
     INSERT OR IGNORE INTO games
       (slug, ten, mo_ta, anh_bia, nha_phat_hanh, nam_phat_hanh, cau_hinh_toi_thieu,
@@ -222,6 +222,7 @@ function napDuLieuMau(db) {
     UPDATE games
     SET ten = ?,
         mo_ta = ?,
+        anh_bia = COALESCE(anh_bia, ?),
         cau_hinh_toi_thieu = ?,
         nha_phat_trien = ?,
         do_tuoi = ?,
@@ -232,56 +233,25 @@ function napDuLieuMau(db) {
         mo_ta_chi_tiet = ?
     WHERE slug = ?
   `);
-  const doiSlugCuDoa = db.prepare(`
-    UPDATE games SET slug = 'dead-or-alive-xtreme-venus-vacation' WHERE slug = 'dead-or-alive-6'
-  `);
-  const xoaLienKetGame = db.prepare('DELETE FROM game_the_loai WHERE game_id = ?');
   const timGameId = db.prepare('SELECT id FROM games WHERE slug = ?');
   const noiTheLoai = db.prepare('INSERT OR IGNORE INTO game_the_loai (game_id, the_loai_id) VALUES (?, ?)');
 
   db.transaction(() => {
-    if (soGame === 0) {
-      for (const tl of DANH_SACH_THE_LOAI) {
-        themTheLoai.run(tl.ma, tl.ten);
-      }
-
-      for (const g of DANH_SACH_GAME) {
-        themGame.run(
-          g.slug,
-          g.ten,
-          g.mo_ta,
-          g.anh_bia,
-          g.nha_phat_hanh,
-          g.nam_phat_hanh,
-          g.cau_hinh_toi_thieu,
-          g.nha_phat_trien,
-          g.do_tuoi,
-          g.dieu_khien,
-          g.che_do_choi,
-          g.cua_hang,
-          g.trang_chu_url,
-          g.mo_ta_chi_tiet
-        );
-        const dongGame = timGameId.get(g.slug);
-        if (!dongGame) continue;
-
-        for (const maTl of g.the_loai) {
-          const dongTl = timTheLoaiId.get(maTl);
-          if (dongTl) noiTheLoai.run(dongGame.id, dongTl.id);
-        }
-      }
-      console.log(`[CSDL] Đã nạp dữ liệu mẫu: ${DANH_SACH_THE_LOAI.length} thể loại, ${DANH_SACH_GAME.length} game`);
-      return;
+    for (const tl of DANH_SACH_THE_LOAI) {
+      // Nếu thể loại đã tồn tại từ migration 004/005 (chưa có ma) thì gắn ma trước khi INSERT OR IGNORE
+      ganMaTheLoai.run(tl.ma, tl.ten);
+      themTheLoai.run(tl.ma, tl.ten);
     }
 
-    // Chuyển bản ghi DOA cũ (nếu có) sang DEAD OR ALIVE Xtreme Venus Vacation
-    const daDoiDoa = doiSlugCuDoa.run().changes > 0;
-
-    // Đồng bộ thông tin chi tiết cho dữ liệu mẫu sẵn có
+    let soGameMoi = 0;
     for (const g of DANH_SACH_GAME) {
-      capNhatChiTiet.run(
+      const kq = themGame.run(
+        g.slug,
         g.ten,
         g.mo_ta,
+        g.anh_bia,
+        g.nha_phat_hanh,
+        g.nam_phat_hanh,
         g.cau_hinh_toi_thieu,
         g.nha_phat_trien,
         g.do_tuoi,
@@ -289,20 +259,37 @@ function napDuLieuMau(db) {
         g.che_do_choi,
         g.cua_hang,
         g.trang_chu_url,
-        g.mo_ta_chi_tiet,
-        g.slug
+        g.mo_ta_chi_tiet
       );
+      if (kq.changes > 0) {
+        soGameMoi += 1;
+      } else {
+        capNhatChiTiet.run(
+          g.ten,
+          g.mo_ta,
+          g.anh_bia,
+          g.cau_hinh_toi_thieu,
+          g.nha_phat_trien,
+          g.do_tuoi,
+          g.dieu_khien,
+          g.che_do_choi,
+          g.cua_hang,
+          g.trang_chu_url,
+          g.mo_ta_chi_tiet,
+          g.slug
+        );
+      }
+
+      const dongGame = timGameId.get(g.slug);
+      if (!dongGame) continue;
+      for (const maTl of g.the_loai) {
+        const dongTl = timTheLoaiId.get(maTl);
+        if (dongTl) noiTheLoai.run(dongGame.id, dongTl.id);
+      }
     }
 
-    if (daDoiDoa) {
-      const dongDoa = timGameId.get('dead-or-alive-xtreme-venus-vacation');
-      if (dongDoa) {
-        xoaLienKetGame.run(dongDoa.id);
-        for (const maTl of ['anime', 'simulation', 'sports']) {
-          const dongTl = timTheLoaiId.get(maTl);
-          if (dongTl) noiTheLoai.run(dongDoa.id, dongTl.id);
-        }
-      }
+    if (soGameMoi > 0) {
+      console.log(`[CSDL] Đã nạp thêm ${soGameMoi} game mẫu vào danh sách`);
     }
   })();
 }

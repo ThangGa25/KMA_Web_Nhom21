@@ -32,14 +32,17 @@ async function goiGet(duongDan) {
   return { status: res.status, body };
 }
 
-test('GET /api/games trả về đủ 10 game mẫu kèm mảng thể loại', async () => {
+test('GET /api/games trả về đủ 15 game (5 tự bật + 10 mẫu) kèm mảng thể loại', async () => {
   const { status, body } = await goiGet('/api/games');
   assert.equal(status, 200);
   assert.equal(body.ok, true);
-  assert.equal(body.games.length, 10);
-  assert.ok(body.games[0].slug);
-  assert.ok(Array.isArray(body.games[0].the_loai));
-  assert.ok(body.games[0].the_loai.length > 0);
+  assert.equal(body.games.length, 15);
+  const genshin = body.games.find((g) => g.slug === 'genshin-impact');
+  assert.ok(genshin);
+  assert.ok(Array.isArray(genshin.the_loai));
+  assert.ok(genshin.the_loai.length > 0);
+  const itTakesTwo = body.games.find((g) => g.ma_chay === 'it-takes-two');
+  assert.ok(itTakesTwo);
 });
 
 test('GET /api/games?q=... tìm đúng game và không phân biệt hoa thường', async () => {
@@ -70,11 +73,11 @@ test('GET /api/games?sort=top và trending tạm thời trả danh sách rỗng 
   assert.equal(trending.body.games.length, 0);
 });
 
-test('GET /api/games/the-loai trả về 16 thể loại kèm số lượng game', async () => {
+test('GET /api/games/the-loai trả về đầy đủ thể loại kèm số lượng game', async () => {
   const { status, body } = await goiGet('/api/games/the-loai');
   assert.equal(status, 200);
   assert.equal(body.ok, true);
-  assert.equal(body.the_loai.length, 16);
+  assert.ok(body.the_loai.length >= 16);
   const fps = body.the_loai.find((t) => t.ma === 'fps');
   assert.equal(fps.so_game, 2);
 });

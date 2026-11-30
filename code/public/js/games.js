@@ -342,13 +342,18 @@
           .slice(0, 3)
           .map((tl) => `<span class="nhan-the-loai">${escapeHtml(tenTheLoai(tl))}</span>`)
           .join('');
-        const chiTietUrl = `/pages/game.html?game=${encodeURIComponent(g.slug)}`;
-        const choiNgayUrl = `/pages/player.html?game=${encodeURIComponent(g.slug)}`;
+        const chiTietUrl = `/pages/game.html?game=${encodeURIComponent(g.slug || g.id)}`;
+        const choiNgayUrl = g.ma_chay
+          ? `/pages/player.html?game=${encodeURIComponent(g.id)}`
+          : '/pages/player.html';
+        const anhThe = g.anh_bia
+          ? `<img src="${escapeHtml(g.anh_bia)}" alt="${escapeHtml(g.ten)}" loading="lazy">`
+          : `<div class="anh-game-mac-dinh">${escapeHtml(g.ten)}</div>`;
 
         return `
-          <article class="the-game" data-slug="${escapeHtml(g.slug)}">
+          <article class="the-game" data-slug="${escapeHtml(g.slug || g.id)}">
             <a href="${chiTietUrl}" class="khung-anh-game link-game">
-              <img src="${escapeHtml(g.anh_bia)}" alt="${escapeHtml(g.ten)}" loading="lazy">
+              ${anhThe}
             </a>
             <div class="noi-dung-the-game">
               <div class="the-game-meta">${escapeHtml(g.nha_phat_hanh || '')} · ${escapeHtml(g.nam_phat_hanh || '')}</div>
