@@ -43,7 +43,7 @@ app.use(express.static(path.join(__dirname, '..', 'public')));
 
 // 4. Các đường dẫn API
 app.use('/api/auth', require('./routes/auth.routes'));
-// TODO Thắng: app.use('/api/games', require('./routes/game.routes'));
+app.use('/api/games', require('./routes/game.routes'));
 app.use('/api/phien-choi', require('./routes/phien-choi.routes'));
 
 // API thử: kiểm tra server còn sống

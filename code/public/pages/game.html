@@ -1,1 +1,421 @@
-<!-- Chi tiết một game + nút Chơi. Người làm: Thắng -->
+<!doctype html>
+<!-- Trang Chi tiết game: bố cục Hero + bảng thông số kiểu GeForce NOW + menu 3 chấm.
+     Người làm: Thắng -->
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chi tiết game – PlayNOW</title>
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+
+  <!-- ===== THANH ĐIỀU HƯỚNG TRÊN CÙNG (DÙNG CHUNG) ===== -->
+  <header class="thanh-tren">
+    <div class="khung-giua hang-ngang">
+      <a href="/" class="logo">
+        <span class="logo-icon">▶</span>
+        <span>PLAY<b>NOW</b></span>
+      </a>
+
+      <nav class="menu">
+        <a href="/" data-i18n="nav_home">Trang chủ</a>
+        <a href="/pages/games.html" data-i18n="nav_games">Thư viện game</a>
+        <a href="/pages/games.html?sort=top" data-i18n="nav_top">Top</a>
+        <a href="/pages/games.html?sort=trending" data-i18n="nav_trending">Thịnh hành</a>
+
+        <div class="hop-the-loai" id="hop-the-loai">
+          <button type="button" class="nut-menu-the-loai" id="nut-the-loai" aria-expanded="false">
+            <span data-i18n="nav_genre">Thể loại</span>
+            <span class="cham-menu" aria-hidden="true"></span>
+          </button>
+
+          <div class="bang-the-loai" id="bang-the-loai" hidden>
+            <div class="bang-the-loai-dau">
+              <div>
+                <p class="tim-nhan-nho" style="color: var(--cyan);" data-i18n="genre_panel_title">THỂ LOẠI NỔI BẬT</p>
+                <p class="bang-the-loai-mo-ta" data-i18n="genre_panel_sub">Chọn thể loại bạn yêu thích để bắt đầu.</p>
+              </div>
+              <a href="/pages/games.html" class="nut-xem-tat-ca" data-i18n="genre_show_all">Xem tất cả ›</a>
+            </div>
+
+            <div class="o-tim-the-loai">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input type="search" id="loc-the-loai" placeholder="Tìm thể loại..." data-i18n-placeholder="genre_search_ph" autocomplete="off">
+            </div>
+
+            <div class="luoi-the-loai-menu" id="luoi-the-loai-menu">
+              <div class="nhom-the-loai">
+                <div class="nhom-tieu-de"><span class="chu-cai">A</span> GENRES</div>
+                <a href="/pages/games.html?genre=action" class="muc-the-loai" data-i18n="g_action">Hành động</a>
+                <a href="/pages/games.html?genre=adventure" class="muc-the-loai" data-i18n="g_adventure">Phiêu lưu</a>
+                <a href="/pages/games.html?genre=anime" class="muc-the-loai">Anime</a>
+              </div>
+              <div class="nhom-the-loai">
+                <div class="nhom-tieu-de"><span class="chu-cai">C</span> GENRES</div>
+                <a href="/pages/games.html?genre=classic" class="muc-the-loai" data-i18n="g_classic">Cổ điển</a>
+                <a href="/pages/games.html?genre=strategy" class="muc-the-loai" data-i18n="g_strategy">Chiến thuật</a>
+              </div>
+              <div class="nhom-the-loai">
+                <div class="nhom-tieu-de"><span class="chu-cai">F</span> GENRES</div>
+                <a href="/pages/games.html?genre=fighting" class="muc-the-loai" data-i18n="g_fighting">Đối kháng</a>
+                <a href="/pages/games.html?genre=fps" class="muc-the-loai" data-i18n="g_fps">Bắn súng FPS</a>
+              </div>
+              <div class="nhom-the-loai">
+                <div class="nhom-tieu-de"><span class="chu-cai">M</span> GENRES</div>
+                <a href="/pages/games.html?genre=multiplayer" class="muc-the-loai" data-i18n="g_multiplayer">Nhiều người chơi</a>
+                <a href="/pages/games.html?genre=moba" class="muc-the-loai">MOBA</a>
+              </div>
+              <div class="nhom-the-loai">
+                <div class="nhom-tieu-de"><span class="chu-cai">O</span> GENRES</div>
+                <a href="/pages/games.html?genre=open-world" class="muc-the-loai" data-i18n="g_open_world">Thế giới mở</a>
+              </div>
+              <div class="nhom-the-loai">
+                <div class="nhom-tieu-de"><span class="chu-cai">P</span> GENRES</div>
+                <a href="/pages/games.html?genre=puzzle" class="muc-the-loai" data-i18n="g_puzzle">Giải đố</a>
+              </div>
+              <div class="nhom-the-loai">
+                <div class="nhom-tieu-de"><span class="chu-cai">R</span> GENRES</div>
+                <a href="/pages/games.html?genre=racing" class="muc-the-loai" data-i18n="g_racing">Đua xe</a>
+                <a href="/pages/games.html?genre=rpg" class="muc-the-loai" data-i18n="g_rpg">Nhập vai RPG</a>
+              </div>
+              <div class="nhom-the-loai">
+                <div class="nhom-tieu-de"><span class="chu-cai">S</span> GENRES</div>
+                <a href="/pages/games.html?genre=simulation" class="muc-the-loai" data-i18n="g_simulation">Mô phỏng</a>
+                <a href="/pages/games.html?genre=sports" class="muc-the-loai" data-i18n="g_sports">Thể thao</a>
+                <a href="/pages/games.html?genre=survival" class="muc-the-loai" data-i18n="g_survival">Sinh tồn</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <a href="/pages/player.html" data-i18n="nav_play">Chơi ngay</a>
+      </nav>
+
+      <div class="cum-tien-ich">
+        <button type="button" class="nut-icon" id="mo-tim-kiem" aria-label="Tìm kiếm game" title="Tìm kiếm game">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+
+        <button type="button" class="nut-icon nut-xuc-sac" id="nut-xuc-sac" aria-label="Chọn game ngẫu nhiên" title="Chọn game ngẫu nhiên">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="3" width="18" height="18" rx="4.5" fill="#f5efe6" stroke="currentColor" stroke-width="1.4"/>
+            <circle cx="8" cy="8" r="1.4" fill="#1e293b"/>
+            <circle cx="12" cy="12" r="1.4" fill="#1e293b"/>
+            <circle cx="16" cy="16" r="1.4" fill="#1e293b"/>
+            <circle cx="16" cy="8" r="1.4" fill="#1e293b"/>
+            <circle cx="8" cy="16" r="1.4" fill="#1e293b"/>
+          </svg>
+        </button>
+
+        <div class="hop-ngon-ngu" id="hop-ngon-ngu">
+          <button type="button" class="nut-icon" id="nut-ngon-ngu" aria-label="Đổi ngôn ngữ" aria-expanded="false" title="Language">
+            <span id="co-hien-tai"></span>
+          </button>
+
+          <div class="menu-ngon-ngu" id="menu-ngon-ngu" hidden>
+            <button type="button" class="muc-ngon-ngu" data-lang="vi">
+              <span class="co-tron">
+                <svg viewBox="0 0 24 24" width="18" height="18">
+                  <circle cx="12" cy="12" r="12" fill="#da251d"/>
+                  <polygon points="12,5.5 13.8,10.8 19.3,10.8 14.9,14.1 16.5,19.4 12,16.1 7.5,19.4 9.1,14.1 4.7,10.8 10.2,10.8" fill="#ffff00"/>
+                </svg>
+              </span>
+              <span>Vietnamese</span>
+            </button>
+            <button type="button" class="muc-ngon-ngu" data-lang="en">
+              <span class="co-tron">
+                <svg viewBox="0 0 24 24" width="18" height="18">
+                  <clipPath id="clip-uk"><circle cx="12" cy="12" r="12"/></clipPath>
+                  <g clip-path="url(#clip-uk)">
+                    <rect width="24" height="24" fill="#012169"/>
+                    <path d="M0,0 L24,24 M24,0 L0,24" stroke="#fff" stroke-width="4.5"/>
+                    <path d="M0,0 L24,24 M24,0 L0,24" stroke="#c8102e" stroke-width="2.4"/>
+                    <path d="M12,0 V24 M0,12 H24" stroke="#fff" stroke-width="7"/>
+                    <path d="M12,0 V24 M0,12 H24" stroke="#c8102e" stroke-width="4"/>
+                  </g>
+                </svg>
+              </span>
+              <span>English</span>
+            </button>
+          </div>
+        </div>
+
+        <button type="button" class="nut-icon" id="nut-che-do" aria-label="Đổi chế độ sáng tối" title="Đổi giao diện Sáng / Tối">
+          <svg class="icon-mat-troi" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg class="icon-mat-trang" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="tai-khoan">
+        <div id="khu-tai-khoan"></div>
+        <div class="nut-khach">
+          <a href="/pages/login.html" class="nut nut-vien" data-i18n="auth_login">Đăng nhập</a>
+          <a href="/pages/register.html" class="nut nut-chinh" data-i18n="auth_register">Đăng ký</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hộp tìm kiếm nổi dùng chung từ main.js -->
+  <div class="nen-mo-tim" id="nen-mo-tim" aria-hidden="true">
+    <div class="hop-tim-noi" role="dialog" aria-label="Tìm kiếm game">
+      <form class="tim-noi-dau" id="form-tim-noi" action="/pages/games.html" method="get">
+        <span class="tim-noi-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </span>
+        <input type="search" name="q" id="o-nhap-tim-noi" placeholder="Tìm game theo tên hoặc thể loại..." data-i18n-placeholder="search_placeholder" autocomplete="off">
+        <a href="/pages/games.html" class="nut-bo-loc" data-i18n="search_filter">Bộ lọc</a>
+      </form>
+
+      <div class="tim-noi-than" id="khu-pho-bien">
+        <p class="tim-nhan-nho" data-i18n="search_popular">🔥 TÌM KIẾM PHỔ BIẾN</p>
+        <div class="danh-sach-tu-khoa">
+          <button type="button" class="tu-khoa-goi-y" data-tu="Genshin">Genshin Impact</button>
+          <button type="button" class="tu-khoa-goi-y" data-tu="Honkai">Honkai: Star Rail</button>
+          <button type="button" class="tu-khoa-goi-y" data-tu="VALORANT">VALORANT</button>
+          <button type="button" class="tu-khoa-goi-y" data-tu="Wuthering">Wuthering Waves</button>
+          <button type="button" class="tu-khoa-goi-y" data-tu="Counter-Strike">CS2</button>
+        </div>
+      </div>
+
+      <div class="tim-noi-than" id="khu-ket-qua" hidden>
+        <div class="ket-qua-tieu-de">
+          <span data-i18n="search_results">Kết quả</span>
+          <span class="dem-ket-qua" id="dem-ket-qua">0</span>
+        </div>
+        <div class="danh-sach-ket-qua" id="danh-sach-ket-qua"></div>
+      </div>
+
+      <div class="tim-noi-chan" id="tim-noi-chan" hidden>
+        <a href="/pages/games.html" id="link-xem-tat-ca" data-i18n="search_view_all">Xem tất cả kết quả →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== NỘI DUNG TRANG CHI TIẾT GAME ===== -->
+  <main class="trang-chi-tiet">
+    <div id="trang-thai-tai" class="khung-giua hop-trong" style="margin-top: 32px;">
+      <p>Đang tải thông tin game...</p>
+    </div>
+
+    <div id="noi-dung-chi-tiet" hidden>
+      <!-- 1. HERO BANNER MỜ PHÍA SAU (BỐ CỤC HÌNH 6 + GEFORCE NOW) -->
+      <section class="chi-tiet-hero">
+        <div class="chi-tiet-nen-mo" id="chi-tiet-nen-mo"></div>
+        <div class="khung-giua chi-tiet-noi">
+          <nav class="duong-dan-trang" id="duong-dan-trang" aria-label="Đường dẫn"></nav>
+
+          <div class="chi-tiet-hero-luoi">
+            <!-- Cột trái: Ảnh bìa chính -->
+            <div class="chi-tiet-cot-anh">
+              <div class="khung-bia-chinh">
+                <img id="anh-bia-chinh" src="" alt="">
+              </div>
+            </div>
+
+            <!-- Cột phải: Tiêu đề, 1 dòng thông tin gộp gọn, cụm nút Chơi + 3 chấm + Yêu thích, mô tả -->
+            <div class="chi-tiet-cot-thong-tin">
+              <h1 class="chi-tiet-ten" id="ten-game"></h1>
+
+              <!-- Dòng thông tin gộp 1 hàng (kiểu GeForce NOW): Độ tuổi · Icon chế độ & điều khiển · Thể loại -->
+              <div class="chi-tiet-tom-tat-hang" id="chi-tiet-tom-tat-hang"></div>
+
+              <!-- Cụm nút hành động chính (nút Play + nút 3 chấm + Yêu thích) -->
+              <div class="cum-hanh-dong-game">
+                <a id="nut-choi-ngay" href="/pages/player.html" class="nut nut-chinh nut-to">
+                  ▶ Chơi ngay
+                </a>
+
+                <div class="hop-ba-cham" id="hop-ba-cham">
+                  <button type="button" class="nut nut-vien nut-ba-cham" id="nut-ba-cham" aria-expanded="false" aria-label="Tùy chọn thêm" title="Tùy chọn thêm">
+                    ⋮
+                  </button>
+                  <div class="menu-ba-cham" id="menu-ba-cham" hidden>
+                    <button type="button" class="muc-ba-cham" id="muc-tao-shortcut">
+                      <span>📌</span>
+                      <span>Tạo lối tắt</span>
+                    </button>
+                    <a class="muc-ba-cham" id="muc-visit-store" href="#" target="_blank" rel="noopener noreferrer">
+                      <span>🌐</span>
+                      <span>Trang chủ game</span>
+                    </a>
+                  </div>
+                </div>
+
+                <button type="button" class="nut nut-vien nut-yeu-thich" id="nut-yeu-thich" aria-pressed="false">
+                  <span id="icon-tim">♡</span>
+                  <span id="chu-tim">Yêu thích</span>
+                </button>
+              </div>
+
+              <p class="chi-tiet-mo-ta-ngan" id="mo-ta-ngan"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. PHẦN THÔNG TIN CHI TIẾT BÊN DƯỚI -->
+      <section class="khung-giua chi-tiet-than">
+        <!-- Hàng 1: Ngôn ngữ hỗ trợ (trái) <-> Độ tuổi + Thông tin trò chơi (phải) -->
+        <div class="chi-tiet-hang-luoi">
+          <article class="hop-thong-tin">
+            <h2>Ngôn ngữ hỗ trợ</h2>
+            <table class="bang-ngon-ngu">
+              <thead>
+                <tr>
+                  <th>Ngôn ngữ</th>
+                  <th>Giao diện</th>
+                  <th>Âm thanh</th>
+                  <th>Phụ đề</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Tiếng Anh (English)</td>
+                  <td class="co-tick">✓</td>
+                  <td class="co-tick">✓</td>
+                  <td class="co-tick">✓</td>
+                </tr>
+                <tr>
+                  <td>Tiếng Việt (Vietnamese)</td>
+                  <td class="co-tick" id="vi-giao-dien">✓</td>
+                  <td class="khong-tick">–</td>
+                  <td class="co-tick" id="vi-phu-de">✓</td>
+                </tr>
+                <tr>
+                  <td>Tiếng Nhật (Japanese)</td>
+                  <td class="co-tick">✓</td>
+                  <td class="co-tick">✓</td>
+                  <td class="co-tick">✓</td>
+                </tr>
+                <tr>
+                  <td>Tiếng Trung (Chinese)</td>
+                  <td class="co-tick">✓</td>
+                  <td class="co-tick">✓</td>
+                  <td class="co-tick">✓</td>
+                </tr>
+                <tr>
+                  <td>Tiếng Hàn (Korean)</td>
+                  <td class="co-tick">✓</td>
+                  <td class="co-tick">✓</td>
+                  <td class="co-tick">✓</td>
+                </tr>
+              </tbody>
+            </table>
+          </article>
+
+          <div class="chi-tiet-cot-phai">
+            <article class="hop-thong-tin hop-do-tuoi">
+              <div class="o-vuong-tuoi" id="o-vuong-tuoi">12+</div>
+              <div>
+                <strong id="tieu-de-tuoi">Phù hợp từ 12 tuổi trở lên</strong>
+                <p id="mo-ta-tuoi">Khuyến nghị độ tuổi theo nội dung trò chơi.</p>
+              </div>
+            </article>
+
+            <article class="hop-thong-tin" style="flex: 1;">
+              <h2>Thông tin trò chơi</h2>
+              <dl class="bang-thong-so" id="bang-thong-so"></dl>
+            </article>
+          </div>
+        </div>
+
+        <!-- Hàng 2: Mô tả đầy đủ nằm rộng hết hàng, có thanh cuộn khi dài -->
+        <article class="hop-thong-tin" style="margin-top: 24px;">
+          <h2>Mô tả đầy đủ</h2>
+          <div class="mo-ta-day-du" id="mo-ta-day-du"></div>
+        </article>
+
+        <!-- 3. THƯ VIỆN ẢNH XEM TRƯỚC (4 Ô NGANG GIỐNG MẪU HÌNH 5) -->
+        <section class="khu-gallery-ngang">
+          <h2 class="tieu-de-gallery-giua">Hình ảnh xem trước</h2>
+          <div class="luoi-gallery-4" id="luoi-gallery-4">
+            <div class="o-gallery-4 co-anh">
+              <img id="gallery-anh-1" src="" alt="">
+            </div>
+            <div class="o-gallery-4 o-cho">
+              <span>Ảnh trong game #2<br><small>(sẽ bổ sung sau)</small></span>
+            </div>
+            <div class="o-gallery-4 o-cho">
+              <span>Ảnh trong game #3<br><small>(sẽ bổ sung sau)</small></span>
+            </div>
+            <div class="o-gallery-4 o-cho">
+              <span>Ảnh trong game #4<br><small>(sẽ bổ sung sau)</small></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. GAME TƯƠNG TỰ -->
+        <section class="khu-tuong-tu" id="khu-tuong-tu" hidden>
+          <div class="dau-muc hang-giua" style="margin-bottom: 16px;">
+            <div>
+              <p class="nhan-nho">GỢI Ý CÙNG THỂ LOẠI</p>
+              <h2>Có thể bạn cũng thích</h2>
+            </div>
+            <a href="/pages/games.html" class="link-xem-het">Xem tất cả ›</a>
+          </div>
+          <div class="luoi-game" id="luoi-game-tuong-tu"></div>
+        </section>
+      </section>
+    </div>
+  </main>
+
+  <footer class="chan-trang">
+    <div class="khung-giua hang-giua">
+      <span>PLAY<b>NOW</b> · <span data-i18n="footer_team">Cloud Gaming Nhóm 21</span></span>
+      <span class="chu-mo">HTML · CSS · JS · Node.js · WebRTC</span>
+    </div>
+  </footer>
+
+  <!-- Modal hướng dẫn Tạo lối tắt (kiểu GeForce NOW) -->
+  <div class="nen-modal-loc" id="nen-modal-shortcut" aria-hidden="true">
+    <div class="hop-modal-shortcut" role="dialog" aria-modal="true" aria-labelledby="tieu-de-shortcut">
+      <h2 id="tieu-de-shortcut">Bắt đầu chơi nhanh hơn!</h2>
+      <div class="shortcut-noi-dung">
+        <a id="keo-icon-game" href="#" draggable="true" class="shortcut-icon-keo" title="Nhấn giữ và kéo ra Desktop">
+          <img id="anh-shortcut-game" src="" alt="">
+          <span id="ten-shortcut-game">Game trên PlayNOW</span>
+        </a>
+        <div class="shortcut-huong-dan">
+          <p>Nhấn giữ biểu tượng trò chơi bên trái và kéo thả ra màn hình Desktop để tạo lối tắt mở nhanh game.</p>
+          <button type="button" id="nut-tai-file-url" class="nut nut-vien" style="font-size: 12.5px; padding: 6px 12px;">
+            Hoặc bấm tải file lối tắt (.url)
+          </button>
+        </div>
+      </div>
+      <div class="shortcut-chan">
+        <button type="button" class="nut-got-it" id="nut-da-hieu-shortcut">ĐÃ HIỂU</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="thong-bao-nho" id="thong-bao-nho" hidden></div>
+
+  <button type="button" class="nut-len-dau" id="nut-len-dau" aria-label="Lên đầu trang" title="Lên đầu trang">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="12" y1="19" x2="12" y2="5"></line>
+      <polyline points="5 12 12 5 19 12"></polyline>
+    </svg>
+  </button>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/games-i18n.js"></script>
+  <script src="/js/main.js"></script>
+  <script src="/js/game.js"></script>
+</body>
+</html>

@@ -102,20 +102,29 @@ Không có FK sang `users`: thư viện express-session coi phiên là "túi d�
 | Cột | Kiểu | Ràng buộc | Ghi chú |
 |---|---|---|---|
 | id | INTEGER | PK | |
+| slug | TEXT | NOT NULL, UNIQUE | đường dẫn đẹp không dấu (`genshin-impact`) |
 | ten | TEXT | NOT NULL, **INDEX** | tìm kiếm theo tên |
 | mo_ta | TEXT | | |
 | anh_bia | TEXT | | đường dẫn `/img/...` (lưu đường dẫn, không lưu ảnh vào CSDL) |
 | nha_phat_hanh | TEXT | | |
+| nha_phat_trien | TEXT | | studio phát triển |
 | nam_phat_hanh | INTEGER | | |
 | cau_hinh_toi_thieu | TEXT | | |
+| do_tuoi | TEXT | mặc định `'12+'` | nhãn độ tuổi (7+, 12+, 16+, 18+) |
+| dieu_khien | TEXT | mặc định `'Bàn phím & Chuột'` | phương thức điều khiển hỗ trợ |
+| che_do_choi | TEXT | mặc định `'Chơi đơn'` | chơi đơn / nhiều người chơi / co-op |
+| cua_hang | TEXT | mặc định `'Chính thức'` | Steam, Riot Client, HoYoverse... |
+| trang_chu_url | TEXT | | link trang cửa hàng / trang chủ game |
+| mo_ta_chi_tiet | TEXT | | đoạn giới thiệu đầy đủ |
 | ma_chay | TEXT | UNIQUE, cho phép NULL | *(thêm 30/11)* biệt danh để máy chủ tự bật game, vd `it-takes-two`. Đường dẫn `.exe` KHÔNG lưu ở đây (mỗi máy một chỗ) mà ở `code/may-chu-game.json` |
 | created_at | DATETIME | mặc định lúc tạo | |
 
 **`the_loai`** *(Thắng)* · Dùng ở: menu "Thể loại", bộ lọc
-| Cột | Kiểu | Ràng buộc |
-|---|---|---|
-| id | INTEGER | PK |
-| ten | TEXT | NOT NULL, UNIQUE |
+| Cột | Kiểu | Ràng buộc | Ghi chú |
+|---|---|---|---|
+| id | INTEGER | PK | |
+| ma | TEXT | NOT NULL, UNIQUE | mã cố định khớp `?genre=...` (`fps`, `rpg`) |
+| ten | TEXT | NOT NULL, UNIQUE | tên hiển thị ("Bắn súng FPS") |
 
 **`game_the_loai`** – bảng nối game ↔ thể loại *(Thắng)*
 | Cột | Kiểu | Ràng buộc |

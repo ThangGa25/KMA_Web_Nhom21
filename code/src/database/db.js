@@ -3,6 +3,7 @@ const path = require('path');
 const fs = require('fs');
 const Database = require('better-sqlite3');
 const config = require('../config');
+const { napDuLieuMau } = require('./seed');
 
 // Đường dẫn file database lấy từ config (mặc định src/database/cloudgaming.db; khi chạy test thì dùng file tạm riêng)
 const db = new Database(config.dbPath);
@@ -41,5 +42,6 @@ function chayMigration() {
 }
 
 chayMigration();
+napDuLieuMau(db);
 
 module.exports = db;
