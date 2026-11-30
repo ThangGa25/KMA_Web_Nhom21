@@ -108,6 +108,7 @@ Không có FK sang `users`: thư viện express-session coi phiên là "túi d�
 | nha_phat_hanh | TEXT | | |
 | nam_phat_hanh | INTEGER | | |
 | cau_hinh_toi_thieu | TEXT | | |
+| ma_chay | TEXT | UNIQUE, cho phép NULL | *(thêm 30/11)* biệt danh để máy chủ tự bật game, vd `it-takes-two`. Đường dẫn `.exe` KHÔNG lưu ở đây (mỗi máy một chỗ) mà ở `code/may-chu-game.json` |
 | created_at | DATETIME | mặc định lúc tạo | |
 
 **`the_loai`** *(Thắng)* · Dùng ở: menu "Thể loại", bộ lọc
@@ -198,7 +199,7 @@ Vì sao có INDEX riêng cho `the_loai_id`: PK ghép bắt đầu bằng `game_i
 | Đợt | Bảng | Người | Khi nào |
 |---|---|---|---|
 | 0 | `migrations`, `phien_dang_nhap` (+ `users` chuyển sang migration 001) | Thăng + Mây | ✅ 30/11 |
-| 1 | `games`, `the_loai`, `game_the_loai` + seed | Thắng | trước 03/12 |
+| 1 | `games`, `the_loai`, `game_the_loai` + seed | Thắng (bảng: Thăng + Mây tạo sẵn ở migration 003, 30/11) | ✅ bảng · seed + API + trang: trước 03/12 |
 | 2 | `vai_tro`, `quyen`, `user_vai_tro`, `vai_tro_quyen` + trang admin; `nhat_ky_dang_nhap` | Phúc (gợi ý) | sau 03/12 |
 | 3 | `phong_choi`, `luot_choi`, `so_do_stream` + trang cá nhân/lịch sử | Thăng | sau 03/12 |
 | 4 | `danh_gia`, `yeu_thich` | chia sau | nếu còn thời gian |
