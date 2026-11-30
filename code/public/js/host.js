@@ -1,1 +1,161 @@
 // WebRTC phía host: getDisplayMedia, gửi video. Người làm: Thăng
+// BƯỚC 1 (30/11): chia sẻ màn hình -> xem trước -> tạo phòng lấy mã.
+// BƯỚC 2 (30/11): khi có người vào thì tạo RTCPeerConnection, gửi video sang player.
+//
+// Thứ tự "bắt tay" WebRTC (server của Phúc chỉ chuyển tin, không đụng vào video):
+//   Host: tạo offer  --offer-->  Player: nhận offer, tạo answer
+//   Host: nhận answer <--answer-- Player
+//   Hai bên gửi ice qua lại (địa chỉ IP/cổng có thể nối tới) -> nối thẳng -> video chạy
+
+// Giữ chế độ Sáng/Tối giống trang chủ (main.js của Thắng lưu trong localStorage)
+if (localStorage.getItem('playnow_theme') === 'light') {
+  document.documentElement.classList.add('che-do-sang');
+}
+
+// Lấy các thẻ HTML cần dùng
+const videoXemTruoc = document.getElementById('video-xem-truoc');
+const chuChuaChiaSe = document.getElementById('chu-chua-chia-se');
+const oMaPhong = document.getElementById('ma-phong');
+const oTrangThai = document.getElementById('trang-thai');
+const chuTrangThai = document.getElementById('chu-trang-thai');
+const nutChiaSe = document.getElementById('nut-chia-se');
+const nutDung = document.getElementById('nut-dung');
+
+// Kết nối Socket.IO tới server (hàm io() có sẵn nhờ file /socket.io/socket.io.js)
+const socket = io();
+
+// "Luồng" hình ảnh màn hình đang chia sẻ (null = chưa chia sẻ)
+let luongManHinh = null;
+
+// Kết nối WebRTC tới player (null = chưa có ai). Mỗi phòng chỉ 1 player nên 1 biến là đủ.
+let ketNoi = null;
+
+// Cấu hình WebRTC. Trong mạng LAN (mức 2) hai máy thấy nhau trực tiếp nên không cần máy chủ STUN/TURN.
+// Mức 2.5 (khác mạng) sẽ thêm iceServers ở đây.
+const CAU_HINH_WEBRTC = { iceServers: [] };
+
+// Đổi chữ trạng thái + màu chấm tròn ('cho' = vàng, 'ok' = xanh, 'loi' = đỏ, '' = xám)
+function datTrangThai(noiDung, loai = '') {
+  chuTrangThai.textContent = noiDung;
+  oTrangThai.dataset.loai = loai;
+}
+
+// Khi bấm "Chia sẻ màn hình"
+nutChiaSe.addEventListener('click', async () => {
+  try {
+    // 1. Xin trình duyệt quyền chia sẻ màn hình. Trình duyệt tự hiện hộp chọn
+    //    (cả màn hình / một cửa sổ / một tab). Người dùng bấm Hủy -> nhảy xuống catch.
+    luongManHinh = await navigator.mediaDevices.getDisplayMedia({
+      video: { frameRate: 60 }, // xin tối đa 60 khung hình/giây, máy yếu thì trình duyệt tự giảm
+      audio: false,             // bước 1 chưa cần tiếng
+    });
+  } catch (err) {
+    datTrangThai('Bạn đã hủy hoặc trình duyệt không cho chia sẻ', 'loi');
+    return;
+  }
+
+  // 2. Hiện màn hình lên thẻ <video> để host tự xem trước
+  videoXemTruoc.srcObject = luongManHinh;
+  chuChuaChiaSe.hidden = true;
+  nutChiaSe.disabled = true;
+  nutDung.disabled = false;
+
+  // Người dùng bấm "Dừng chia sẻ" trên thanh của trình duyệt -> coi như bấm nút Dừng
+  luongManHinh.getVideoTracks()[0].addEventListener('ended', dungChiaSe);
+
+  // 3. Xin server tạo phòng (giao ước: gửi {} -> nhận { maPhong })
+  datTrangThai('Đang tạo phòng...', 'cho');
+  socket.emit('tao-phong', {}, (ketQua) => {
+    oMaPhong.textContent = ketQua.maPhong;
+    datTrangThai('Đang chờ người chơi vào phòng', 'cho');
+  });
+});
+
+// Server báo có người chơi vừa nhập đúng mã (giao ước: { playerId })
+socket.on('co-nguoi-vao', async () => {
+  if (!luongManHinh) return; // phòng chỉ tồn tại khi đang chia sẻ, nhưng cứ kiểm tra cho chắc
+  dongKetNoi(); // lỡ còn kết nối cũ của người chơi trước thì đóng đi
+
+  datTrangThai('Có người vào, đang kết nối video...', 'cho');
+  ketNoi = new RTCPeerConnection(CAU_HINH_WEBRTC);
+
+  // 1. Gắn hình màn hình vào kết nối (giống bỏ hàng lên xe trước khi chạy)
+  luongManHinh.getTracks().forEach((track) => ketNoi.addTrack(track, luongManHinh));
+
+  // 2. Mỗi khi trình duyệt tìm ra một đường đi (ICE) thì gửi cho player qua server
+  ketNoi.addEventListener('icecandidate', (e) => {
+    if (e.candidate) socket.emit('ice', { candidate: e.candidate });
+  });
+
+  // 3. Theo dõi trạng thái kết nối để báo lên giao diện
+  ketNoi.addEventListener('connectionstatechange', () => {
+    if (!ketNoi) return;
+    const trangThai = ketNoi.connectionState;
+    if (trangThai === 'connected') datTrangThai('Đang stream cho người chơi', 'ok');
+    // disconnected = rớt mạng tạm thời, WebRTC tự thử nối lại; không được thì thành failed
+    if (trangThai === 'disconnected') datTrangThai('Mạng chập chờn, đang chờ người chơi kết nối lại...', 'cho');
+    if (trangThai === 'failed') datTrangThai('Kết nối video thất bại (kiểm tra mạng/tường lửa)', 'loi');
+  });
+
+  // 4. Tạo offer (bản mô tả: tôi gửi video loại gì, mã hóa ra sao) và gửi cho player
+  const offer = await ketNoi.createOffer();
+  await ketNoi.setLocalDescription(offer);
+  socket.emit('offer', { sdp: ketNoi.localDescription });
+});
+
+// Player trả lời offer (giao ước: { sdp })
+socket.on('answer', async ({ sdp }) => {
+  if (!ketNoi) return;
+  await ketNoi.setRemoteDescription(sdp);
+});
+
+// Player gửi đường đi ICE của họ (giao ước: { candidate })
+socket.on('ice', async ({ candidate }) => {
+  if (!ketNoi) return;
+  try {
+    await ketNoi.addIceCandidate(candidate);
+  } catch (err) {
+    console.warn('Bỏ qua ICE lỗi:', err);
+  }
+});
+
+// Server báo người chơi đã rời phòng (phòng vẫn mở, chờ người mới)
+socket.on('roi-phong', () => {
+  dongKetNoi();
+  datTrangThai('Người chơi đã rời. Đang chờ người mới', 'cho');
+});
+
+// Đóng kết nối WebRTC hiện tại (nếu có)
+function dongKetNoi() {
+  if (ketNoi) {
+    ketNoi.close();
+    ketNoi = null;
+  }
+}
+
+// Mất kết nối tới server (tắt server, rớt mạng) -> phòng trên server cũng bị xóa
+socket.on('disconnect', () => {
+  if (luongManHinh) {
+    datTrangThai('Mất kết nối server. Bấm Dừng rồi chia sẻ lại', 'loi');
+  }
+});
+
+// Dừng chia sẻ: tắt màn hình, báo server đóng phòng, đưa giao diện về ban đầu
+function dungChiaSe() {
+  if (!luongManHinh) return; // đã dừng rồi thì thôi (tránh chạy 2 lần)
+
+  dongKetNoi(); // ngắt video tới player
+  luongManHinh.getTracks().forEach((track) => track.stop()); // tắt hẳn việc quay màn hình
+  luongManHinh = null;
+  videoXemTruoc.srcObject = null;
+
+  socket.emit('roi-phong'); // server xóa phòng và báo cho player (nếu có)
+
+  oMaPhong.textContent = '––––––';
+  chuChuaChiaSe.hidden = false;
+  nutChiaSe.disabled = false;
+  nutDung.disabled = true;
+  datTrangThai('Đã dừng chia sẻ');
+}
+
+nutDung.addEventListener('click', dungChiaSe);

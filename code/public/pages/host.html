@@ -1,1 +1,63 @@
 <!-- Máy host: chia sẻ màn hình, tạo phòng. Người làm: Thăng -->
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Máy chủ (Host) – PlayNOW</title>
+  <!-- Dùng chung CSS của Thắng (màu, nút, thanh menu) -->
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+  <!-- Thanh trên cùng: dùng lại class của trang chủ cho đồng bộ -->
+  <header class="thanh-tren">
+    <div class="khung-giua hang-ngang">
+      <a href="/" class="logo">
+        <span class="logo-icon">▶</span>
+        <span>PLAY<b>NOW</b></span>
+      </a>
+      <nav class="menu">
+        <a href="/">Trang chủ</a>
+        <a href="/pages/host.html" class="dang-mo">Máy chủ (Host)</a>
+      </nav>
+      <!-- auth.js của Phúc tự điền tên + nút Đăng xuất vào đây -->
+      <div class="tai-khoan host-day-phai">
+        <div id="khu-tai-khoan"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="khung-giua host-luoi">
+    <!-- CỘT TRÁI: xem trước màn hình đang chia sẻ -->
+    <section class="host-khung-video">
+      <!-- muted: tắt tiếng bản xem trước để không bị vọng âm; playsinline: không tự bật toàn màn hình trên điện thoại -->
+      <video id="video-xem-truoc" autoplay muted playsinline></video>
+      <p id="chu-chua-chia-se" class="host-chu-trong">
+        <span>Chưa chia sẻ màn hình.<br>Bấm <b>Chia sẻ màn hình</b> ở bên phải để bắt đầu.</span>
+      </p>
+    </section>
+
+    <!-- CỘT PHẢI: bảng điều khiển -->
+    <aside class="host-bang">
+      <p class="host-nhan">Mã phòng</p>
+      <p id="ma-phong" class="host-ma-phong">––––––</p>
+      <p class="host-goi-y">Đưa mã này cho người chơi nhập ở trang <b>Chơi ngay</b>.</p>
+
+      <hr class="host-gach">
+
+      <p class="host-nhan">Trạng thái</p>
+      <p id="trang-thai" class="host-trang-thai">
+        <span class="cham-trang-thai"></span><span id="chu-trang-thai">Chưa bắt đầu</span>
+      </p>
+
+      <button type="button" id="nut-chia-se" class="nut nut-chinh nut-to host-nut">Chia sẻ màn hình</button>
+      <button type="button" id="nut-dung" class="nut nut-vien host-nut" disabled>Dừng</button>
+    </aside>
+  </main>
+
+  <!-- Thư viện Socket.IO phía trình duyệt: server tự phục vụ file này, không cần cài thêm -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/host.js"></script>
+</body>
+</html>

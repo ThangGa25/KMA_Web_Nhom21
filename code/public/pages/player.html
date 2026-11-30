@@ -1,1 +1,71 @@
 <!-- Máy player: nhập mã phòng, xem video. Người làm: Thăng -->
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chơi ngay (Player) – PlayNOW</title>
+  <!-- Dùng chung CSS; khung 2 cột dùng lại class host-* của trang host cho giống nhau -->
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+  <header class="thanh-tren">
+    <div class="khung-giua hang-ngang">
+      <a href="/" class="logo">
+        <span class="logo-icon">▶</span>
+        <span>PLAY<b>NOW</b></span>
+      </a>
+      <nav class="menu">
+        <a href="/">Trang chủ</a>
+        <a href="/pages/player.html" class="dang-mo">Chơi ngay</a>
+      </nav>
+      <div class="tai-khoan host-day-phai">
+        <div id="khu-tai-khoan"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="khung-giua host-luoi">
+    <!-- CỘT TRÁI: video nhận từ host -->
+    <section class="host-khung-video">
+      <!-- muted: trình duyệt chỉ cho tự phát video khi tắt tiếng (bước này chưa gửi âm thanh) -->
+      <video id="video-game" autoplay muted playsinline></video>
+      <p id="chu-chua-co-hinh" class="host-chu-trong">
+        <span>Chưa vào phòng.<br>Nhập <b>mã phòng</b> mà máy chủ đưa cho bạn ở bên phải.</span>
+      </p>
+    </section>
+
+    <!-- CỘT PHẢI: nhập mã phòng -->
+    <aside class="host-bang">
+      <form id="form-vao-phong" class="player-form">
+        <label for="o-ma-phong" class="host-nhan">Mã phòng</label>
+        <input id="o-ma-phong" class="player-o-ma" maxlength="6" placeholder="AB12CD" autocomplete="off" required>
+        <button type="submit" id="nut-vao" class="nut nut-chinh nut-to host-nut">Vào phòng</button>
+      </form>
+
+      <hr class="host-gach">
+
+      <p class="host-nhan">Trạng thái</p>
+      <p id="trang-thai" class="host-trang-thai">
+        <span class="cham-trang-thai"></span><span id="chu-trang-thai">Chưa vào phòng</span>
+      </p>
+
+      <hr class="host-gach">
+
+      <!-- Số đo chất lượng stream, player.js cập nhật mỗi giây (dùng cho báo cáo mức 2) -->
+      <p class="host-nhan">Chất lượng stream</p>
+      <div class="player-so-do">
+        <div><span>FPS</span><b id="so-fps">–</b></div>
+        <div><span>Độ phân giải</span><b id="so-do-phan-giai">–</b></div>
+        <div><span>Ping (đi + về)</span><b id="so-ping">–</b></div>
+      </div>
+
+      <button type="button" id="nut-thoat" class="nut nut-vien host-nut" disabled>Thoát phòng</button>
+    </aside>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/player.js"></script>
+</body>
+</html>

@@ -104,3 +104,37 @@ Nhóm đã tích **cả mức 2.5 (online) và mức 3 (điều khiển thật)*
 - [ ] Cả nhóm đồng ý cách lai (hoặc sửa bảng 2a, 2b rồi đồng ý)
 - [ ] Điền tên vào cột "Người làm" trong `YEU_CAU.md` mục 6 và mục 1
 - [ ] Ghi `QD-04 | 27/11 | Chia việc kiểu lai Chủ trì + Bạn kèm | ...` vào `QUYET_DINH.md`
+
+## 9. Quy trình Git: nhánh + Pull Request (từ 30/11, QD-09)
+
+**Ngoài kia:** gần như không công ty nào cho đẩy thẳng lên `main`. Mỗi việc làm trên một **nhánh** (branch, bản sao riêng của code), xong thì mở **Pull Request** (PR, "đơn xin gộp") trên GitHub để người khác đọc, chạy thử, góp ý, rồi mới gộp vào `main`.
+Ví dụ đời thường: `main` là bản báo cáo chung đã nộp; nhánh là bản nháp riêng của bạn; PR là lúc đưa bản nháp cho bạn cùng nhóm soát trước khi chép vào bản chung.
+
+**Luật của nhóm:** `main` lúc nào cũng phải chạy được. Tên nhánh: `ten/viec`, vd `thang/games`, `phuc/rbac`, `thang-stream/lich-su`.
+
+**Các bước (gõ trong Terminal của VS Code, thư mục gốc dự án):**
+```
+git switch main
+git pull                              # lấy bản mới nhất TRƯỚC khi làm
+git switch -c thang/games             # tạo nhánh mới và chuyển sang
+# ... code, chạy thử ...
+cd code
+npm test                              # phải ra "fail 0"
+cd ..
+git add <các file>
+git commit -m "games: tao bang games + seed"
+git push -u origin thang/games        # lần đầu đẩy nhánh lên GitHub
+```
+Lên GitHub → hiện nút **Compare & pull request** → bấm → viết: *làm gì, cách thử, ảnh chụp nếu có* → mục **Reviewers** chọn bạn kèm → **Create pull request**.
+
+**Bạn kèm duyệt:**
+```
+git fetch
+git switch thang/games
+cd code && npm install && npm test && npm start
+```
+Chạy thử theo mô tả, góp ý trong tab **Files changed**, ổn thì **Review changes → Approve**. Người tạo PR bấm **Merge**, rồi **Delete branch**. Cả nhóm: `git switch main` + `git pull`.
+
+**Xung đột (conflict):** hai nhánh cùng sửa một dòng → Git không biết giữ bản nào, đánh dấu `<<<<<<<` `=======` `>>>>>>>` trong file. Mở file trong VS Code, bấm *Accept Current / Incoming / Both*, chạy thử, commit. Hay gặp nhất ở `du-an/TIEN_DO.md` → commit nó riêng, ngắn.
+
+**Khóa nhánh main (chủ repo làm, 1 lần):** trên GitHub vào Settings → Branches (hoặc Rules → Rulesets) → thêm luật cho `main`: *Require a pull request before merging*. Mây chưa chắc tên nút hiện tại trên GitHub có đổi không, thấy khác thì chụp màn hình hỏi Mây.
