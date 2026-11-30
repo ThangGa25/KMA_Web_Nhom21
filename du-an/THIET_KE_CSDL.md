@@ -107,10 +107,15 @@ Không có FK sang `users`: thư viện express-session coi phiên là "túi d�
 | mo_ta | TEXT | | |
 | anh_bia | TEXT | | đường dẫn `/img/...` (lưu đường dẫn, không lưu ảnh vào CSDL) |
 | nha_phat_hanh | TEXT | | |
+| nha_phat_trien | TEXT | | studio phát triển |
 | nam_phat_hanh | INTEGER | | |
 | cau_hinh_toi_thieu | TEXT | | |
-| diem_danh_gia | REAL | NOT NULL, mặc định 4.5 | tạm để xếp "Top" trước khi có `danh_gia` |
-| luot_choi_mau | INTEGER | NOT NULL, mặc định 0 | tạm để xếp "Thịnh hành" trước khi có `luot_choi` |
+| do_tuoi | TEXT | mặc định `'12+'` | nhãn độ tuổi (7+, 12+, 16+, 18+) |
+| dieu_khien | TEXT | mặc định `'Bàn phím & Chuột'` | phương thức điều khiển hỗ trợ |
+| che_do_choi | TEXT | mặc định `'Chơi đơn'` | chơi đơn / nhiều người chơi / co-op |
+| cua_hang | TEXT | mặc định `'Chính thức'` | Steam, Riot Client, HoYoverse... |
+| trang_chu_url | TEXT | | link trang cửa hàng / trang chủ game |
+| mo_ta_chi_tiet | TEXT | | đoạn giới thiệu đầy đủ |
 | created_at | DATETIME | mặc định lúc tạo | |
 
 **`the_loai`** *(Thắng)* · Dùng ở: menu "Thể loại", bộ lọc

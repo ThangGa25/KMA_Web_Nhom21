@@ -1,17 +1,22 @@
 -- Migration 003: tạo 3 bảng quản lý game và thể loại (games, the_loai, game_the_loai).
--- Người làm: Thắng (theo THIET_KE_CSDL.md mục 2b, bổ sung slug/ma và cột sắp xếp tạm)
+-- Người làm: Thắng (theo THIET_KE_CSDL.md mục 2b)
 
 CREATE TABLE games (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   slug TEXT NOT NULL UNIQUE,             -- tên không dấu dùng trên URL, vd: genshin-impact
   ten TEXT NOT NULL,                     -- tên hiển thị, vd: Genshin Impact
   mo_ta TEXT,
+  mo_ta_chi_tiet TEXT,                   -- đoạn giới thiệu đầy đủ nhiều đoạn
   anh_bia TEXT,                          -- đường dẫn ảnh trong public/img/, vd: /img/genshin.jpg
   nha_phat_hanh TEXT,
+  nha_phat_trien TEXT,
   nam_phat_hanh INTEGER,
   cau_hinh_toi_thieu TEXT,
-  diem_danh_gia REAL NOT NULL DEFAULT 4.5, -- tạm dùng để xếp mục "Top" (sau 03/12 tính từ bảng danh_gia)
-  luot_choi_mau INTEGER NOT NULL DEFAULT 0, -- tạm dùng để xếp mục "Thịnh hành" (sau 03/12 tính từ bảng luot_choi)
+  do_tuoi TEXT DEFAULT '12+',
+  dieu_khien TEXT DEFAULT 'Bàn phím & Chuột',
+  che_do_choi TEXT DEFAULT 'Chơi đơn',
+  cua_hang TEXT DEFAULT 'Chính thức',
+  trang_chu_url TEXT,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 

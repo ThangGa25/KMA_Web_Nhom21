@@ -1,7 +1,9 @@
-// Trang Thư viện game (/pages/games.html): lọc đầy đủ (thể loại, năm, nhà phát hành, chữ cái, tìm kiếm, sắp xếp).
+// Trang Thư viện game (/pages/games.html): lọc đầy đủ + hỗ trợ song ngữ Việt / Anh.
 // Người làm: Thắng
 (function () {
   const KHOA_GAN_DAY = 'playnow_recent_games';
+  const i18n = window.PlayNowGameI18n;
+
   const oTimGame = document.getElementById('o-tim-game');
   const daiChuCai = document.getElementById('dai-chu-cai');
   const nutMoBoLoc = document.getElementById('nut-mo-bo-loc');
@@ -9,7 +11,6 @@
   const nutXemLuoi = document.getElementById('xem-luoi');
   const nutXemDanhSach = document.getElementById('xem-danh-sach');
   const thongTinKetQua = document.getElementById('thong-tin-ket-qua');
-  const tomTatThuVien = document.getElementById('tom-tat-thu-vien');
 
   const khungActive = document.getElementById('khung-active-filters');
   const dsActiveTags = document.getElementById('danh-sach-active-tags');
@@ -25,7 +26,6 @@
   const nutDatLai = document.getElementById('nut-dat-lai');
   const nutNgauNhien = document.getElementById('nut-chon-ngau-nhien');
 
-  // Phần tử trong bảng Modal Game Filters
   const nenModal = document.getElementById('nen-modal-loc');
   const nutDongModal = document.getElementById('dong-modal-loc');
   const nutHuyModal = document.getElementById('huy-modal-loc');
@@ -41,7 +41,6 @@
   const dsNutNph = document.getElementById('ds-nut-nph');
   const dsNutSapXep = document.getElementById('ds-nut-sap-xep');
 
-  // Đọc trạng thái ban đầu từ thanh địa chỉ URL
   const thamSoUrl = new URLSearchParams(window.location.search);
   const tachMang = (ten) =>
     (thamSoUrl.get(ten) || '')
@@ -59,15 +58,31 @@
     sort: thamSoUrl.get('sort') || '',
   };
 
-  // Bản nháp trong modal (chỉ áp dụng khi bấm "Áp dụng bộ lọc")
   let nhapModal = null;
-
   let tatCaGame = [];
+  let gamesHienTai = [];
   let danhSachTheLoai = [];
   let danhSachNam = [];
   let danhSachNph = [];
   let kieuXem = 'grid';
   let boDemGoPhim = null;
+  let lang = localStorage.getItem('playnow_lang') || 'vi';
+
+  function t() {
+    return i18n.ui[lang] || i18n.ui.vi;
+  }
+
+  function tenTheLoai(tl) {
+    if (lang === 'en' && i18n.genresEn[tl.ma]) return i18n.genresEn[tl.ma];
+    return tl.ten;
+  }
+
+  function moTaGame(g) {
+    if (lang === 'en' && i18n.gamesEn[g.slug]?.mo_ta) {
+      return i18n.gamesEn[g.slug].mo_ta;
+    }
+    return g.mo_ta || '';
+  }
 
   function escapeHtml(chuoi) {
     return String(chuoi ?? '')
@@ -87,7 +102,6 @@
     };
   }
 
-  // ===== ĐÃ XEM GẦN ĐÂY (localStorage) =====
   function layGanDay() {
     try {
       const ds = JSON.parse(localStorage.getItem(KHOA_GAN_DAY) || '[]');
@@ -113,7 +127,7 @@
     hangGanDay.innerHTML = ds
       .map(
         (g) => `
-        <a href="/pages/game.html?game=${encodeURIComponent(g.slug)}" class="the-gan-day" data-slug="${escapeHtml(g.slug)}">
+        <a href="/pages/game.html?game=${encodeURIComponent(g.slug)}" class="the-gan-day">
           <img src="${escapeHtml(g.anh_bia)}" alt="${escapeHtml(g.ten)}">
           <span>${escapeHtml(g.ten)}</span>
         </a>
@@ -122,7 +136,6 @@
       .join('');
   }
 
-  // ===== ĐỒNG BỘ URL & ACTIVE FILTERS =====
   function dongBoUrl() {
     const params = new URLSearchParams();
     if (trangThai.q.trim()) params.set('q', trangThai.q.trim());
@@ -137,33 +150,88 @@
     window.history.replaceState(null, '', query ? `/pages/games.html?${query}` : '/pages/games.html');
   }
 
+  function apDungChuTinhTheoNgonNgu() {
+    const text = t();
+    document.title = `${text.libTitle} – PlayNOW`;
+    document.getElementById('tieu-de-trang').textContent = text.libTitle;
+    document.querySelector('.thu-vien-phu').textContent = text.libSub;
+    oTimGame.placeholder = text.libSearchPh;
+    nutNgauNhien.textContent = text.quickRandom;
+
+    document.querySelector('[data-quick-sort="newest"]').textContent = text.quickNewest;
+    document.querySelector('[data-quick-sort="az"]').textContent = text.quickAz;
+    const setQuickGenre = (ma, idSo) => {
+      const btn = document.querySelector(`[data-quick-genre="${ma}"]`);
+      if (!btn) return;
+      const soText = document.getElementById(idSo)?.textContent || '';
+      const nhan = lang === 'en' ? i18n.genresEn[ma] : { multiplayer: 'Nhiều người chơi', action: 'Hành động', rpg: 'Nhập vai RPG' }[ma];
+      btn.innerHTML = `${escapeHtml(nhan)} <span class="pill-so" id="${idSo}">${escapeHtml(soText)}</span>`;
+    };
+    setQuickGenre('multiplayer', 'so-multiplayer');
+    setQuickGenre('action', 'so-action');
+    setQuickGenre('rpg', 'so-rpg');
+
+    document.querySelector('.nhan-nho-giua').textContent = text.browseLetter;
+    document.querySelector('.tieu-de-khu').textContent = text.availableGames;
+    nutMoBoLoc.querySelector('span').textContent = text.filtersBtn;
+    document.querySelector('.khung-active-filters .nhan-active').textContent = text.activeFilters;
+    nutXoaTatCa.textContent = text.clearAll;
+    document.querySelector('.khu-gan-day .nhan-active').textContent = text.recentlyViewed;
+    nutXoaGanDay.textContent = text.clear;
+    nutDatLai.textContent = text.viewAllGames;
+
+    // Nhãn trong Modal Game Filters
+    document.getElementById('tieu-de-modal-loc').textContent = text.modalTitle;
+    const cacTieuDeModal = document.querySelectorAll('.the-bo-loc-tieu-de span');
+    if (cacTieuDeModal.length >= 4) {
+      cacTieuDeModal[0].textContent = text.modalGenres;
+      cacTieuDeModal[1].textContent = text.modalYear;
+      cacTieuDeModal[2].textContent = text.modalPub;
+      cacTieuDeModal[3].textContent = text.modalSort;
+    }
+    timTheLoaiModal.placeholder = text.modalGenresPh;
+    timNamModal.placeholder = text.modalYearPh;
+    document.querySelector('.dong-cong-tac strong').textContent = text.modalMatchLabel;
+    nutDatLaiModal.textContent = text.resetAll;
+    nutHuyModal.textContent = text.close;
+    nutApDungModal.textContent = text.applyFilters;
+
+    const mapSort = { '': text.sortDefault, newest: text.sortNewest, az: text.sortAz };
+    dsNutSapXep.querySelectorAll('.nut-loc-item').forEach((btn) => {
+      if (mapSort[btn.dataset.sort]) btn.textContent = mapSort[btn.dataset.sort];
+    });
+  }
+
   function veActiveFilters() {
+    const text = t();
     const the = [];
 
     if (trangThai.q.trim()) {
-      the.push({ loai: 'q', nhan: `Từ khóa: "${trangThai.q.trim()}"` });
+      the.push({ loai: 'q', nhan: text.tagQuery(trangThai.q.trim()) });
     }
     if (trangThai.genres.length > 0) {
-      const kieu = trangThai.match === 'all' && trangThai.genres.length > 1 ? ' · Khớp tất cả' : '';
-      the.push({ loai: 'genres', nhan: `Thể loại (${trangThai.genres.length}${kieu})` });
+      the.push({
+        loai: 'genres',
+        nhan: text.tagGenres(trangThai.genres.length, trangThai.match === 'all' && trangThai.genres.length > 1),
+      });
     }
     if (trangThai.years.length > 0) {
-      the.push({ loai: 'years', nhan: `Năm: ${trangThai.years.join(', ')}` });
+      the.push({ loai: 'years', nhan: text.tagYears(trangThai.years.join(', ')) });
     }
     if (trangThai.publishers.length > 0) {
-      the.push({ loai: 'publishers', nhan: `Nhà phát hành (${trangThai.publishers.length})` });
+      the.push({ loai: 'publishers', nhan: text.tagPubs(trangThai.publishers.length) });
     }
     if (trangThai.letter) {
-      the.push({ loai: 'letter', nhan: `Chữ cái: ${trangThai.letter}` });
+      the.push({ loai: 'letter', nhan: text.tagLetter(trangThai.letter) });
     }
     if (trangThai.sort) {
       const tenSort = {
-        trending: 'Thịnh hành',
-        top: 'Đánh giá cao',
-        newest: 'Mới nhất',
-        az: 'Tên A → Z',
+        trending: lang === 'en' ? 'Trending' : 'Thịnh hành',
+        top: 'Top',
+        newest: text.sortNewest,
+        az: text.sortAz,
       }[trangThai.sort];
-      the.push({ loai: 'sort', nhan: `Sắp xếp: ${tenSort || trangThai.sort}` });
+      the.push({ loai: 'sort', nhan: text.tagSort(tenSort || trangThai.sort) });
     }
 
     const soBoLocTrongModal =
@@ -183,9 +251,9 @@
     khungActive.hidden = false;
     dsActiveTags.innerHTML = the
       .map(
-        (t) => `
-        <button type="button" class="active-tag" data-xoa="${t.loai}">
-          <span>${escapeHtml(t.nhan)}</span>
+        (item) => `
+        <button type="button" class="active-tag" data-xoa="${item.loai}">
+          <span>${escapeHtml(item.nhan)}</span>
           <span aria-hidden="true">×</span>
         </button>
       `
@@ -217,12 +285,12 @@
     });
   }
 
-  // ===== DẢI LỌC THEO CHỮ CÁI A-Z =====
   function veDaiChuCai() {
-    const danhSach = ['Tất cả', '0-9', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')];
+    const text = t();
+    const danhSach = [text.allLetters, '0-9', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')];
     daiChuCai.innerHTML = danhSach
-      .map((kyTu) => {
-        const giaTri = kyTu === 'Tất cả' ? '' : kyTu;
+      .map((kyTu, i) => {
+        const giaTri = i === 0 ? '' : kyTu;
         const dangChon = trangThai.letter === giaTri ? 'dang-chon' : '';
         return `<button type="button" class="nut-chu-cai ${dangChon}" data-chu="${giaTri}">${kyTu}</button>`;
       })
@@ -237,7 +305,6 @@
     });
   }
 
-  // ===== CẬP NHẬT HÀNG PILL LỌC NHANH =====
   function capNhatPillNhanh() {
     document.querySelectorAll('[data-quick-sort]').forEach((nut) => {
       nut.classList.toggle('dang-chon', trangThai.sort === nut.dataset.quickSort);
@@ -248,16 +315,23 @@
     });
   }
 
-  // ===== VẼ LƯỚI / DANH SÁCH GAME =====
   function veDanhSachGame(games) {
+    gamesHienTai = games;
+    const text = t();
     const tong = tatCaGame.length || games.length;
-    thongTinKetQua.innerHTML = `<b>${games.length}</b> / ${tong} game`;
+    thongTinKetQua.innerHTML = text.countGames(games.length, tong);
     luoiGame.classList.toggle('dang-danh-sach', kieuXem === 'list');
 
     if (games.length === 0) {
       luoiGame.innerHTML = '';
       hopTrong.hidden = false;
-      chuTrong.textContent = 'Không có tựa game nào khớp với bộ lọc hiện tại.';
+      if (trangThai.sort === 'top') {
+        chuTrong.textContent = text.emptyTop;
+      } else if (trangThai.sort === 'trending') {
+        chuTrong.textContent = text.emptyTrending;
+      } else {
+        chuTrong.textContent = text.emptyFilter;
+      }
       return;
     }
 
@@ -266,7 +340,7 @@
       .map((g) => {
         const nhanTheLoai = (g.the_loai || [])
           .slice(0, 3)
-          .map((tl) => `<span class="nhan-the-loai">${escapeHtml(tl.ten)}</span>`)
+          .map((tl) => `<span class="nhan-the-loai">${escapeHtml(tenTheLoai(tl))}</span>`)
           .join('');
         const chiTietUrl = `/pages/game.html?game=${encodeURIComponent(g.slug)}`;
         const choiNgayUrl = `/pages/player.html?game=${encodeURIComponent(g.slug)}`;
@@ -275,18 +349,17 @@
           <article class="the-game" data-slug="${escapeHtml(g.slug)}">
             <a href="${chiTietUrl}" class="khung-anh-game link-game">
               <img src="${escapeHtml(g.anh_bia)}" alt="${escapeHtml(g.ten)}" loading="lazy">
-              <span class="diem-game">★ ${Number(g.diem_danh_gia).toFixed(1)}</span>
             </a>
             <div class="noi-dung-the-game">
-              <div class="the-game-meta">${escapeHtml(g.nha_phat_hanh || 'Miễn phí')} · ${escapeHtml(g.nam_phat_hanh || '')}</div>
+              <div class="the-game-meta">${escapeHtml(g.nha_phat_hanh || '')} · ${escapeHtml(g.nam_phat_hanh || '')}</div>
               <h2 class="the-game-ten">
                 <a href="${chiTietUrl}" class="link-game">${escapeHtml(g.ten)}</a>
               </h2>
-              <p class="the-game-mo-ta">${escapeHtml(g.mo_ta || '')}</p>
+              <p class="the-game-mo-ta">${escapeHtml(moTaGame(g))}</p>
               <div class="danh-sach-nhan">${nhanTheLoai}</div>
               <div class="the-game-chan">
-                <a href="${chiTietUrl}" class="nut nut-vien link-game">Chi tiết ›</a>
-                <a href="${choiNgayUrl}" class="nut nut-chinh link-game">Chơi ngay →</a>
+                <a href="${choiNgayUrl}" class="nut nut-chinh link-game">${escapeHtml(text.playNow)}</a>
+                <a href="${chiTietUrl}" class="nut nut-vien link-game">${escapeHtml(text.details)}</a>
               </div>
             </div>
           </article>
@@ -294,7 +367,6 @@
       })
       .join('');
 
-    // Lưu lịch sử Đã xem gần đây khi bấm vào thẻ game
     luoiGame.querySelectorAll('.link-game').forEach((link) => {
       link.addEventListener('click', () => {
         const slug = link.closest('.the-game')?.dataset.slug;
@@ -304,19 +376,21 @@
     });
   }
 
-  // ===== MODAL GAME FILTERS =====
   function veNoiDungModal() {
-    // 1. Thể loại
+    const text = t();
     const tuTimTl = timTheLoaiModal.value.trim().toLowerCase();
     const tlLoc = danhSachTheLoai.filter(
-      (t) => t.ten.toLowerCase().includes(tuTimTl) || t.ma.toLowerCase().includes(tuTimTl)
+      (tl) =>
+        tl.ten.toLowerCase().includes(tuTimTl) ||
+        tenTheLoai(tl).toLowerCase().includes(tuTimTl) ||
+        tl.ma.toLowerCase().includes(tuTimTl)
     );
     dsNutTheLoai.innerHTML = tlLoc
       .map((tl) => {
         const dangChon = nhapModal.genres.includes(tl.ma) ? 'dang-chon' : '';
         return `
           <button type="button" class="nut-loc-item ${dangChon}" data-ma="${escapeHtml(tl.ma)}">
-            <span>${escapeHtml(tl.ten)}</span>
+            <span>${escapeHtml(tenTheLoai(tl))}</span>
             <small>${tl.so_game}</small>
           </button>
         `;
@@ -326,23 +400,16 @@
     dsNutTheLoai.querySelectorAll('.nut-loc-item').forEach((btn) => {
       btn.addEventListener('click', () => {
         const ma = btn.dataset.ma;
-        if (nhapModal.genres.includes(ma)) {
-          nhapModal.genres = nhapModal.genres.filter((x) => x !== ma);
-        } else {
-          nhapModal.genres.push(ma);
-        }
+        nhapModal.genres = nhapModal.genres.includes(ma)
+          ? nhapModal.genres.filter((x) => x !== ma)
+          : [...nhapModal.genres, ma];
         veNoiDungModal();
       });
     });
 
-    // Công tắc Match ALL / Match ANY (checked = ANY, unchecked = ALL hoặc ngược lại rõ nghĩa)
     congTacMatch.checked = nhapModal.match === 'any';
-    moTaMatch.textContent =
-      nhapModal.match === 'any'
-        ? 'Khớp BẤT KỲ thể loại đã chọn'
-        : 'Phải khớp TẤT CẢ thể loại đã chọn';
+    moTaMatch.textContent = nhapModal.match === 'any' ? text.modalMatchAny : text.modalMatchAll;
 
-    // 2. Năm phát hành
     const tuTimNam = timNamModal.value.trim();
     const namLoc = danhSachNam.filter((y) => String(y).includes(tuTimNam));
     dsNutNam.innerHTML = namLoc
@@ -356,16 +423,13 @@
     dsNutNam.querySelectorAll('.nut-loc-item').forEach((btn) => {
       btn.addEventListener('click', () => {
         const nam = btn.dataset.nam;
-        if (nhapModal.years.includes(nam)) {
-          nhapModal.years = nhapModal.years.filter((x) => x !== nam);
-        } else {
-          nhapModal.years.push(nam);
-        }
+        nhapModal.years = nhapModal.years.includes(nam)
+          ? nhapModal.years.filter((x) => x !== nam)
+          : [...nhapModal.years, nam];
         veNoiDungModal();
       });
     });
 
-    // 3. Nhà phát hành
     dsNutNph.innerHTML = danhSachNph
       .map((nph) => {
         const dangChon = nhapModal.publishers.includes(nph) ? 'dang-chon' : '';
@@ -376,27 +440,20 @@
     dsNutNph.querySelectorAll('.nut-loc-item').forEach((btn) => {
       btn.addEventListener('click', () => {
         const nph = btn.dataset.nph;
-        if (nhapModal.publishers.includes(nph)) {
-          nhapModal.publishers = nhapModal.publishers.filter((x) => x !== nph);
-        } else {
-          nhapModal.publishers.push(nph);
-        }
+        nhapModal.publishers = nhapModal.publishers.includes(nph)
+          ? nhapModal.publishers.filter((x) => x !== nph)
+          : [...nhapModal.publishers, nph];
         veNoiDungModal();
       });
     });
 
-    // 4. Sắp xếp
     dsNutSapXep.querySelectorAll('.nut-loc-item').forEach((btn) => {
       btn.classList.toggle('dang-chon', nhapModal.sort === btn.dataset.sort);
     });
 
-    // Cập nhật số lượng đã chọn ở tiêu đề mỗi ô
-    document.getElementById('dem-chon-the-loai').textContent =
-      nhapModal.genres.length > 0 ? `Đã chọn ${nhapModal.genres.length}` : '';
-    document.getElementById('dem-chon-nam').textContent =
-      nhapModal.years.length > 0 ? `Đã chọn ${nhapModal.years.length}` : '';
-    document.getElementById('dem-chon-nph').textContent =
-      nhapModal.publishers.length > 0 ? `Đã chọn ${nhapModal.publishers.length}` : '';
+    document.getElementById('dem-chon-the-loai').textContent = text.selectedCount(nhapModal.genres.length);
+    document.getElementById('dem-chon-nam').textContent = text.selectedCount(nhapModal.years.length);
+    document.getElementById('dem-chon-nph').textContent = text.selectedCount(nhapModal.publishers.length);
   }
 
   function moModal() {
@@ -413,7 +470,6 @@
     nenModal.setAttribute('aria-hidden', 'true');
   }
 
-  // ===== TẢI DỮ LIỆU TỪ API =====
   async function taiDanhSachGame() {
     dongBoUrl();
     veActiveFilters();
@@ -431,7 +487,7 @@
     const urlApi = params.toString() ? `/api/games?${params.toString()}` : '/api/games';
 
     try {
-      thongTinKetQua.textContent = 'Đang tải...';
+      thongTinKetQua.textContent = t().loading;
       const res = await fetch(urlApi);
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.loi || 'Lỗi tải game');
@@ -457,7 +513,7 @@
       if (dataTl.ok) {
         danhSachTheLoai = dataTl.the_loai;
         const ganSo = (ma, idEl) => {
-          const tl = danhSachTheLoai.find((t) => t.ma === ma);
+          const tl = danhSachTheLoai.find((x) => x.ma === ma);
           const el = document.getElementById(idEl);
           if (tl && el) el.textContent = tl.so_game;
         };
@@ -468,8 +524,6 @@
 
       if (dataAll.ok) {
         tatCaGame = dataAll.games;
-        tomTatThuVien.textContent = `${tatCaGame.length} tựa game miễn phí · Chơi ngay qua LAN · Không cần cài đặt`;
-        // Tự rút danh sách năm và nhà phát hành có thật từ CSDL
         danhSachNam = [...new Set(tatCaGame.map((g) => g.nam_phat_hanh).filter(Boolean))].sort((a, b) => b - a);
         danhSachNph = [...new Set(tatCaGame.map((g) => g.nha_phat_hanh).filter(Boolean))].sort();
       }
@@ -491,7 +545,6 @@
     taiDanhSachGame();
   }
 
-  // ===== SỰ KIỆN TƯƠNG TÁC =====
   oTimGame.value = trangThai.q;
   oTimGame.addEventListener('input', () => {
     clearTimeout(boDemGoPhim);
@@ -501,7 +554,6 @@
     }, 200);
   });
 
-  // Phím tắt "/" để nhảy nhanh vào ô tìm kiếm (khi chưa đứng trong ô nhập khác)
   document.addEventListener('keydown', (e) => {
     if (e.key === '/' && document.activeElement.tagName !== 'INPUT') {
       e.preventDefault();
@@ -512,7 +564,6 @@
     }
   });
 
-  // Nút pill lọc nhanh
   document.querySelectorAll('[data-quick-sort]').forEach((nut) => {
     nut.addEventListener('click', () => {
       const kieu = nut.dataset.quickSort;
@@ -524,11 +575,9 @@
   document.querySelectorAll('[data-quick-genre]').forEach((nut) => {
     nut.addEventListener('click', () => {
       const ma = nut.dataset.quickGenre;
-      if (trangThai.genres.includes(ma)) {
-        trangThai.genres = trangThai.genres.filter((x) => x !== ma);
-      } else {
-        trangThai.genres = [...trangThai.genres, ma];
-      }
+      trangThai.genres = trangThai.genres.includes(ma)
+        ? trangThai.genres.filter((x) => x !== ma)
+        : [...trangThai.genres, ma];
       taiDanhSachGame();
     });
   });
@@ -540,7 +589,6 @@
     window.location.href = `/pages/game.html?game=${encodeURIComponent(g.slug)}`;
   });
 
-  // Đổi kiểu hiển thị Lưới / Danh sách
   nutXemLuoi.addEventListener('click', () => {
     kieuXem = 'grid';
     nutXemLuoi.classList.add('dang-chon');
@@ -554,7 +602,6 @@
     luoiGame.classList.add('dang-danh-sach');
   });
 
-  // Modal Game Filters
   nutMoBoLoc.addEventListener('click', moModal);
   nutDongModal.addEventListener('click', dongModal);
   nutHuyModal.addEventListener('click', dongModal);
@@ -598,7 +645,17 @@
     veGanDay();
   });
 
-  // Khởi tạo ban đầu
+  // Khi bấm lá cờ đổi ngôn ngữ trên navbar -> cập nhật ngay toàn bộ trang Thư viện
+  window.addEventListener('playnow:lang', (e) => {
+    lang = e.detail || 'vi';
+    apDungChuTinhTheoNgonNgu();
+    veDaiChuCai();
+    veActiveFilters();
+    veDanhSachGame(gamesHienTai);
+    if (nenModal.classList.contains('dang-mo') && nhapModal) veNoiDungModal();
+  });
+
+  apDungChuTinhTheoNgonNgu();
   veDaiChuCai();
   veGanDay();
   taiDuLieuNen().then(() => taiDanhSachGame());

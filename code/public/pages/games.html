@@ -238,9 +238,8 @@
         <button type="button" class="pill-nhanh pill-ngau-nhien" id="nut-chon-ngau-nhien">
           🎲 Ngẫu nhiên
         </button>
-        <button type="button" class="pill-nhanh" data-quick-sort="trending">Phổ biến nhất</button>
-        <button type="button" class="pill-nhanh" data-quick-sort="top">Đánh giá cao</button>
         <button type="button" class="pill-nhanh" data-quick-sort="newest">Mới nhất</button>
+        <button type="button" class="pill-nhanh" data-quick-sort="az">Tên A → Z</button>
         <button type="button" class="pill-nhanh" data-quick-genre="multiplayer">
           Nhiều người chơi <span class="pill-so" id="so-multiplayer"></span>
         </button>
@@ -251,22 +250,6 @@
           Nhập vai RPG <span class="pill-so" id="so-rpg"></span>
         </button>
       </div>
-
-      <!-- Hộp giới thiệu thu gọn/mở rộng -->
-      <details class="hop-gioi-thieu">
-        <summary>
-          <span class="icon-thong-tin">i</span>
-          <span>
-            <strong>Giới thiệu Thư viện PlayNOW</strong>
-            <small id="tom-tat-thu-vien">10 tựa game miễn phí · Chơi ngay qua LAN · Không cần cài đặt</small>
-          </span>
-          <span class="mui-ten-summary">⌄</span>
-        </summary>
-        <div class="noi-dung-gioi-thieu">
-          Chọn tựa game bạn muốn xem thông tin cấu hình hoặc bấm <b>Chơi ngay</b> để nhập mã phòng 6 ký tự từ máy Host.
-          Bạn có thể kết hợp nhiều bộ lọc trong bảng <b>Bộ lọc</b> (thể loại, năm phát hành, nhà phát hành, sắp xếp) hoặc lọc nhanh theo chữ cái đầu.
-        </div>
-      </details>
 
       <!-- Dải lọc theo chữ cái A-Z -->
       <div class="khu-chu-cai">
@@ -397,8 +380,6 @@
           </div>
           <div class="hang-nut-loc" id="ds-nut-sap-xep">
             <button type="button" class="nut-loc-item dang-chon" data-sort="">Mặc định</button>
-            <button type="button" class="nut-loc-item" data-sort="trending">Thịnh hành nhất</button>
-            <button type="button" class="nut-loc-item" data-sort="top">Đánh giá cao nhất</button>
             <button type="button" class="nut-loc-item" data-sort="newest">Mới phát hành</button>
             <button type="button" class="nut-loc-item" data-sort="az">Tên A → Z</button>
           </div>
@@ -432,6 +413,7 @@
   </button>
 
   <script src="/js/auth.js"></script>
+  <script src="/js/games-i18n.js"></script>
   <script src="/js/main.js"></script>
   <script src="/js/games.js"></script>
 </body>

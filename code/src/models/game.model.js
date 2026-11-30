@@ -1,11 +1,12 @@
 // Đọc bảng games, the_loai, game_the_loai trong SQLite. Người làm: Thắng
 const db = require('../database/db');
 
-// Quy ước cột cần lấy của bảng games (tránh lặp lại SELECT * ở nhiều hàm)
+// Quy ước cột cần lấy của bảng games (không dùng cột giả rating/lượt stream)
 const COT_GAME = `
-  g.id, g.slug, g.ten, g.mo_ta, g.anh_bia,
-  g.nha_phat_hanh, g.nam_phat_hanh, g.cau_hinh_toi_thieu,
-  g.diem_danh_gia, g.luot_choi_mau, g.created_at
+  g.id, g.slug, g.ten, g.mo_ta, g.mo_ta_chi_tiet, g.anh_bia,
+  g.nha_phat_hanh, g.nha_phat_trien, g.nam_phat_hanh, g.cau_hinh_toi_thieu,
+  g.do_tuoi, g.dieu_khien, g.che_do_choi, g.cua_hang, g.trang_chu_url,
+  g.created_at
 `;
 
 // Ghép mảng thể loại [{ ma, ten }] vào từng object game chỉ bằng 1 câu SQL bổ sung
@@ -39,7 +40,6 @@ function ganTheLoaiChoGames(danhSachGame) {
   }));
 }
 
-// Tách chuỗi tham số ngăn cách bởi dấu phẩy (vd "action,fps") thành mảng sạch, bỏ phần tử rỗng
 function tachDanhSachChuoi(chuoi, chuThuong = true) {
   return String(chuoi || '')
     .split(',')
@@ -48,14 +48,14 @@ function tachDanhSachChuoi(chuoi, chuThuong = true) {
 }
 
 /**
- * Lấy danh sách game theo nhiều bộ lọc:
+ * Lấy danh sách game theo bộ lọc:
  * - q: từ khóa tìm theo tên game, mô tả, nhà phát hành hoặc thể loại
  * - genre: 1 hoặc nhiều mã thể loại ngăn cách bởi dấu phẩy (vd 'fps,action')
- * - match: 'any' (khớp ít nhất 1 thể loại, mặc định) | 'all' (khớp đủ mọi thể loại đã chọn)
- * - year: năm phát hành (vd '2023' hoặc '2020,2023')
- * - publisher: nhà phát hành (vd 'Valve' hoặc 'Valve,HoYoverse')
- * - letter: chữ cái đầu của tên ('A'-'Z' hoặc '0-9')
- * - sort: 'top' | 'trending' | 'newest' | 'az' | mặc định theo id
+ * - match: 'any' | 'all'
+ * - year: năm phát hành
+ * - publisher: nhà phát hành
+ * - letter: chữ cái đầu ('A'-'Z' hoặc '0-9')
+ * - sort: 'newest' | 'az' (mục 'top' và 'trending' tạm để trống khi chưa có dữ liệu thật)
  */
 function layDanhSachGame({
   q = '',
@@ -66,6 +66,11 @@ function layDanhSachGame({
   letter = '',
   sort = '',
 } = {}) {
+  // Tạm thời để trống Top & Thịnh hành vì chưa làm bảng danh_gia và luot_choi thật
+  if (sort === 'top' || sort === 'trending') {
+    return [];
+  }
+
   const dieuKien = [];
   const thamSo = [];
 
@@ -90,7 +95,6 @@ function layDanhSachGame({
   if (dsTheLoai.length > 0) {
     const dauHoi = dsTheLoai.map(() => '?').join(', ');
     if (match === 'all' && dsTheLoai.length > 1) {
-      // Khớp TẤT CẢ thể loại đã chọn: số thể loại trùng khớp của game phải bằng đúng số lượng đã chọn
       dieuKien.push(`(
         SELECT COUNT(DISTINCT LOWER(tl.ma))
         FROM game_the_loai gt
@@ -99,7 +103,6 @@ function layDanhSachGame({
       ) = ?`);
       thamSo.push(...dsTheLoai, dsTheLoai.length);
     } else {
-      // Khớp BẤT KỲ thể loại nào trong danh sách
       dieuKien.push(`EXISTS (
         SELECT 1 FROM game_the_loai gt
         JOIN the_loai tl ON tl.id = gt.the_loai_id
@@ -136,8 +139,6 @@ function layDanhSachGame({
   const menhDeWhere = dieuKien.length > 0 ? `WHERE ${dieuKien.join(' AND ')}` : '';
 
   const bangSapXep = {
-    top: 'g.diem_danh_gia DESC, g.luot_choi_mau DESC, g.id ASC',
-    trending: 'g.luot_choi_mau DESC, g.diem_danh_gia DESC, g.id ASC',
     newest: 'g.nam_phat_hanh DESC, g.id DESC',
     az: 'LOWER(g.ten) ASC, g.id ASC',
   };

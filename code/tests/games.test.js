@@ -60,14 +60,14 @@ test('GET /api/games?genre=fps lọc đúng các game thuộc thể loại fps',
   assert.deepEqual(danhSachSlug, ['counter-strike-2', 'valorant']);
 });
 
-test('GET /api/games?sort=top và trending sắp xếp đúng thứ tự', async () => {
+test('GET /api/games?sort=top và trending tạm thời trả danh sách rỗng khi chưa có dữ liệu thật', async () => {
   const top = await goiGet('/api/games?sort=top');
   assert.equal(top.status, 200);
-  assert.ok(top.body.games[0].diem_danh_gia >= top.body.games[1].diem_danh_gia);
+  assert.equal(top.body.games.length, 0);
 
   const trending = await goiGet('/api/games?sort=trending');
   assert.equal(trending.status, 200);
-  assert.ok(trending.body.games[0].luot_choi_mau >= trending.body.games[1].luot_choi_mau);
+  assert.equal(trending.body.games.length, 0);
 });
 
 test('GET /api/games/the-loai trả về 16 thể loại kèm số lượng game', async () => {
@@ -83,6 +83,9 @@ test('GET /api/games/:idOrSlug tìm được theo slug và id, sai thì trả 40
   const theoSlug = await goiGet('/api/games/genshin-impact');
   assert.equal(theoSlug.status, 200);
   assert.equal(theoSlug.body.game.ten, 'Genshin Impact');
+  assert.equal(theoSlug.body.game.do_tuoi, '12+');
+  assert.ok(theoSlug.body.game.trang_chu_url.startsWith('https://'));
+  assert.ok(theoSlug.body.game.mo_ta_chi_tiet.length > 20);
 
   const theoId = await goiGet(`/api/games/${theoSlug.body.game.id}`);
   assert.equal(theoId.status, 200);
@@ -106,7 +109,7 @@ test('GET /api/games hỗ trợ lọc nhiều thể loại (any/all), năm, ch�
   assert.equal(theoChu.status, 200);
   assert.deepEqual(
     theoChu.body.games.map((g) => g.slug).sort(),
-    ['dead-or-alive-6', 'doki-doki-literature-club', 'dota-2']
+    ['dead-or-alive-xtreme-venus-vacation', 'doki-doki-literature-club', 'dota-2']
   );
 
   const theoNph = await goiGet('/api/games?publisher=Valve');
