@@ -1,0 +1,94 @@
+// Kiểm thử tự động API game (/api/games). Người làm: Thắng + Mây
+// Chạy cùng bộ test chung bằng lệnh: npm test (trong thư mục code)
+const { test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+
+// Dùng file CSDL tạm riêng để không ảnh hưởng cloudgaming.db thật và không đụng test khác
+const fileTam = path.join(os.tmpdir(), `cloudgaming-games-test-${process.pid}.db`);
+process.env.DB_PATH = fileTam;
+
+const { server } = require('../src/app');
+const db = require('../src/database/db');
+
+let goc;
+
+before(async () => {
+  await new Promise((xong) => server.listen(0, '127.0.0.1', xong));
+  goc = `http://127.0.0.1:${server.address().port}`;
+});
+
+after(() => {
+  server.close();
+  db.close();
+  fs.rmSync(fileTam, { force: true });
+});
+
+async function goiGet(duongDan) {
+  const res = await fetch(goc + duongDan);
+  const body = await res.json();
+  return { status: res.status, body };
+}
+
+test('GET /api/games trả về đủ 10 game mẫu kèm mảng thể loại', async () => {
+  const { status, body } = await goiGet('/api/games');
+  assert.equal(status, 200);
+  assert.equal(body.ok, true);
+  assert.equal(body.games.length, 10);
+  assert.ok(body.games[0].slug);
+  assert.ok(Array.isArray(body.games[0].the_loai));
+  assert.ok(body.games[0].the_loai.length > 0);
+});
+
+test('GET /api/games?q=... tìm đúng game và không phân biệt hoa thường', async () => {
+  const timValorant = await goiGet('/api/games?q=valorant');
+  assert.equal(timValorant.status, 200);
+  assert.equal(timValorant.body.games.length, 1);
+  assert.equal(timValorant.body.games[0].slug, 'valorant');
+
+  const timKhongCo = await goiGet('/api/games?q=mario');
+  assert.equal(timKhongCo.status, 200);
+  assert.equal(timKhongCo.body.games.length, 0);
+});
+
+test('GET /api/games?genre=fps lọc đúng các game thuộc thể loại fps', async () => {
+  const { status, body } = await goiGet('/api/games?genre=fps');
+  assert.equal(status, 200);
+  const danhSachSlug = body.games.map((g) => g.slug).sort();
+  assert.deepEqual(danhSachSlug, ['counter-strike-2', 'valorant']);
+});
+
+test('GET /api/games?sort=top và trending sắp xếp đúng thứ tự', async () => {
+  const top = await goiGet('/api/games?sort=top');
+  assert.equal(top.status, 200);
+  assert.ok(top.body.games[0].diem_danh_gia >= top.body.games[1].diem_danh_gia);
+
+  const trending = await goiGet('/api/games?sort=trending');
+  assert.equal(trending.status, 200);
+  assert.ok(trending.body.games[0].luot_choi_mau >= trending.body.games[1].luot_choi_mau);
+});
+
+test('GET /api/games/the-loai trả về 16 thể loại kèm số lượng game', async () => {
+  const { status, body } = await goiGet('/api/games/the-loai');
+  assert.equal(status, 200);
+  assert.equal(body.ok, true);
+  assert.equal(body.the_loai.length, 16);
+  const fps = body.the_loai.find((t) => t.ma === 'fps');
+  assert.equal(fps.so_game, 2);
+});
+
+test('GET /api/games/:idOrSlug tìm được theo slug và id, sai thì trả 404', async () => {
+  const theoSlug = await goiGet('/api/games/genshin-impact');
+  assert.equal(theoSlug.status, 200);
+  assert.equal(theoSlug.body.game.ten, 'Genshin Impact');
+
+  const theoId = await goiGet(`/api/games/${theoSlug.body.game.id}`);
+  assert.equal(theoId.status, 200);
+  assert.equal(theoId.body.game.slug, 'genshin-impact');
+
+  const khongCo = await goiGet('/api/games/game-khong-ton-tai');
+  assert.equal(khongCo.status, 404);
+  assert.equal(khongCo.body.ok, false);
+});
