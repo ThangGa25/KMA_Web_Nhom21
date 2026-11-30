@@ -92,3 +92,24 @@ test('GET /api/games/:idOrSlug tìm được theo slug và id, sai thì trả 40
   assert.equal(khongCo.status, 404);
   assert.equal(khongCo.body.ok, false);
 });
+
+test('GET /api/games hỗ trợ lọc nhiều thể loại (any/all), năm, chữ cái đầu và nhà phát hành', async () => {
+  const matchAll = await goiGet('/api/games?genre=action,fps&match=all');
+  assert.equal(matchAll.status, 200);
+  assert.deepEqual(matchAll.body.games.map((g) => g.slug).sort(), ['counter-strike-2', 'valorant']);
+
+  const theoNam = await goiGet('/api/games?year=2024');
+  assert.equal(theoNam.status, 200);
+  assert.deepEqual(theoNam.body.games.map((g) => g.slug), ['wuthering-waves']);
+
+  const theoChu = await goiGet('/api/games?letter=D');
+  assert.equal(theoChu.status, 200);
+  assert.deepEqual(
+    theoChu.body.games.map((g) => g.slug).sort(),
+    ['dead-or-alive-6', 'doki-doki-literature-club', 'dota-2']
+  );
+
+  const theoNph = await goiGet('/api/games?publisher=Valve');
+  assert.equal(theoNph.status, 200);
+  assert.deepEqual(theoNph.body.games.map((g) => g.slug).sort(), ['counter-strike-2', 'dota-2']);
+});

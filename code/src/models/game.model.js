@@ -15,7 +15,6 @@ function ganTheLoaiChoGames(danhSachGame) {
   const danhSachId = danhSachGame.map((g) => g.id);
   const dauHoi = danhSachId.map(() => '?').join(', ');
 
-  // JOIN bảng nối game_the_loai với bảng the_loai để lấy mã và tên thể loại
   const cacLienKet = db
     .prepare(
       `SELECT gt.game_id, tl.ma, tl.ten
@@ -40,23 +39,43 @@ function ganTheLoaiChoGames(danhSachGame) {
   }));
 }
 
+// Tách chuỗi tham số ngăn cách bởi dấu phẩy (vd "action,fps") thành mảng sạch, bỏ phần tử rỗng
+function tachDanhSachChuoi(chuoi, chuThuong = true) {
+  return String(chuoi || '')
+    .split(',')
+    .map((s) => (chuThuong ? s.trim().toLowerCase() : s.trim()))
+    .filter(Boolean);
+}
+
 /**
- * Lấy danh sách game theo bộ lọc:
- * - q: từ khóa tìm theo tên game, mô tả hoặc thể loại
- * - genre: mã thể loại (vd 'fps', 'rpg')
- * - sort: 'top' | 'trending' | 'newest' | mặc định theo id
+ * Lấy danh sách game theo nhiều bộ lọc:
+ * - q: từ khóa tìm theo tên game, mô tả, nhà phát hành hoặc thể loại
+ * - genre: 1 hoặc nhiều mã thể loại ngăn cách bởi dấu phẩy (vd 'fps,action')
+ * - match: 'any' (khớp ít nhất 1 thể loại, mặc định) | 'all' (khớp đủ mọi thể loại đã chọn)
+ * - year: năm phát hành (vd '2023' hoặc '2020,2023')
+ * - publisher: nhà phát hành (vd 'Valve' hoặc 'Valve,HoYoverse')
+ * - letter: chữ cái đầu của tên ('A'-'Z' hoặc '0-9')
+ * - sort: 'top' | 'trending' | 'newest' | 'az' | mặc định theo id
  */
-function layDanhSachGame({ q = '', genre = '', sort = '' } = {}) {
+function layDanhSachGame({
+  q = '',
+  genre = '',
+  match = 'any',
+  year = '',
+  publisher = '',
+  letter = '',
+  sort = '',
+} = {}) {
   const dieuKien = [];
   const thamSo = [];
 
   const tuKhoa = q.trim();
   if (tuKhoa) {
     const mau = `%${tuKhoa}%`;
-    // Tìm trong tên game, mô tả, hoặc tồn tại thể loại khớp từ khóa
     dieuKien.push(`(
       LOWER(g.ten) LIKE LOWER(?)
       OR LOWER(COALESCE(g.mo_ta, '')) LIKE LOWER(?)
+      OR LOWER(COALESCE(g.nha_phat_hanh, '')) LIKE LOWER(?)
       OR EXISTS (
         SELECT 1 FROM game_the_loai gt2
         JOIN the_loai tl2 ON tl2.id = gt2.the_loai_id
@@ -64,26 +83,63 @@ function layDanhSachGame({ q = '', genre = '', sort = '' } = {}) {
           AND (LOWER(tl2.ten) LIKE LOWER(?) OR LOWER(tl2.ma) LIKE LOWER(?))
       )
     )`);
-    thamSo.push(mau, mau, mau, mau);
+    thamSo.push(mau, mau, mau, mau, mau);
   }
 
-  const maTheLoai = genre.trim().toLowerCase();
-  if (maTheLoai) {
-    dieuKien.push(`EXISTS (
-      SELECT 1 FROM game_the_loai gt
-      JOIN the_loai tl ON tl.id = gt.the_loai_id
-      WHERE gt.game_id = g.id AND LOWER(tl.ma) = ?
-    )`);
-    thamSo.push(maTheLoai);
+  const dsTheLoai = [...new Set(tachDanhSachChuoi(genre, true))];
+  if (dsTheLoai.length > 0) {
+    const dauHoi = dsTheLoai.map(() => '?').join(', ');
+    if (match === 'all' && dsTheLoai.length > 1) {
+      // Khớp TẤT CẢ thể loại đã chọn: số thể loại trùng khớp của game phải bằng đúng số lượng đã chọn
+      dieuKien.push(`(
+        SELECT COUNT(DISTINCT LOWER(tl.ma))
+        FROM game_the_loai gt
+        JOIN the_loai tl ON tl.id = gt.the_loai_id
+        WHERE gt.game_id = g.id AND LOWER(tl.ma) IN (${dauHoi})
+      ) = ?`);
+      thamSo.push(...dsTheLoai, dsTheLoai.length);
+    } else {
+      // Khớp BẤT KỲ thể loại nào trong danh sách
+      dieuKien.push(`EXISTS (
+        SELECT 1 FROM game_the_loai gt
+        JOIN the_loai tl ON tl.id = gt.the_loai_id
+        WHERE gt.game_id = g.id AND LOWER(tl.ma) IN (${dauHoi})
+      )`);
+      thamSo.push(...dsTheLoai);
+    }
+  }
+
+  const dsNam = tachDanhSachChuoi(year, false)
+    .map((n) => Number(n))
+    .filter((n) => Number.isInteger(n) && n > 1970);
+  if (dsNam.length > 0) {
+    const dauHoi = dsNam.map(() => '?').join(', ');
+    dieuKien.push(`g.nam_phat_hanh IN (${dauHoi})`);
+    thamSo.push(...dsNam);
+  }
+
+  const dsNhaPhatHanh = tachDanhSachChuoi(publisher, true);
+  if (dsNhaPhatHanh.length > 0) {
+    const dauHoi = dsNhaPhatHanh.map(() => '?').join(', ');
+    dieuKien.push(`LOWER(COALESCE(g.nha_phat_hanh, '')) IN (${dauHoi})`);
+    thamSo.push(...dsNhaPhatHanh);
+  }
+
+  const chuCai = letter.trim().toUpperCase();
+  if (chuCai === '0-9') {
+    dieuKien.push(`SUBSTR(g.ten, 1, 1) BETWEEN '0' AND '9'`);
+  } else if (/^[A-Z]$/.test(chuCai)) {
+    dieuKien.push(`UPPER(SUBSTR(g.ten, 1, 1)) = ?`);
+    thamSo.push(chuCai);
   }
 
   const menhDeWhere = dieuKien.length > 0 ? `WHERE ${dieuKien.join(' AND ')}` : '';
 
-  // Chỉ cho phép các kiểu sắp xếp định sẵn để tránh bị chèn SQL lạ qua query
   const bangSapXep = {
     top: 'g.diem_danh_gia DESC, g.luot_choi_mau DESC, g.id ASC',
     trending: 'g.luot_choi_mau DESC, g.diem_danh_gia DESC, g.id ASC',
     newest: 'g.nam_phat_hanh DESC, g.id DESC',
+    az: 'LOWER(g.ten) ASC, g.id ASC',
   };
   const orderBy = bangSapXep[sort] || 'g.id ASC';
 
@@ -99,7 +155,6 @@ function timGameTheoIdHoacSlug(idHoacSlug) {
   const giaTri = String(idHoacSlug || '').trim();
   if (!giaTri) return null;
 
-  // Nếu chỉ toàn chữ số thì tìm theo id, ngược lại tìm theo slug
   const laSo = /^\d+$/.test(giaTri);
   const cotTim = laSo ? 'g.id = ?' : 'g.slug = ?';
   const thamSo = laSo ? Number(giaTri) : giaTri.toLowerCase();

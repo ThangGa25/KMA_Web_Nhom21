@@ -1,14 +1,19 @@
 // Xử lý yêu cầu danh sách, lọc/tìm kiếm và chi tiết game. Người làm: Thắng
 const Game = require('../models/game.model');
 
-// Xử lý GET /api/games?q=...&genre=...&sort=...
+// Xử lý GET /api/games?q=...&genre=...&match=any|all&year=...&publisher=...&letter=...&sort=...
 function layDanhSach(req, res) {
   try {
-    const q = typeof req.query.q === 'string' ? req.query.q : '';
-    const genre = typeof req.query.genre === 'string' ? req.query.genre : '';
-    const sort = typeof req.query.sort === 'string' ? req.query.sort : '';
-
-    const games = Game.layDanhSachGame({ q, genre, sort });
+    const layChuoi = (ten) => (typeof req.query[ten] === 'string' ? req.query[ten] : '');
+    const games = Game.layDanhSachGame({
+      q: layChuoi('q'),
+      genre: layChuoi('genre'),
+      match: layChuoi('match') === 'all' ? 'all' : 'any',
+      year: layChuoi('year'),
+      publisher: layChuoi('publisher'),
+      letter: layChuoi('letter'),
+      sort: layChuoi('sort'),
+    });
     return res.json({ ok: true, tong: games.length, games });
   } catch (err) {
     console.error('Lỗi lấy danh sách game:', err);
