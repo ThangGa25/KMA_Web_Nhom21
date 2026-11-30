@@ -9,6 +9,7 @@ const config = require('./config');
 const { yeuCauDangNhapTrang } = require('./middlewares/auth.middleware');
 const db = require('./database/db'); // mở CSDL + chạy migration ngay khi server khởi động
 const SQLiteSessionStore = require('./database/session-store');
+const dieuPhoi = require('./services/dieu-phoi'); // bộ điều phối: bấm Chơi -> máy chủ tự bật game
 
 const app = express();
 
@@ -30,7 +31,11 @@ app.use(
 );
 
 // 2. Chặn các trang cần đăng nhập TRƯỚC khi express.static gửi file HTML ra ngoài
-app.get('/pages/host.html', yeuCauDangNhapTrang);
+// host.html: trình duyệt máy chủ do bộ điều phối tự mở thì chưa đăng nhập -> cho qua nếu có "vé" đúng
+app.get('/pages/host.html', (req, res, next) => {
+  if (dieuPhoi.veHopLe(req.query.phien, req.query.ve)) return next();
+  return yeuCauDangNhapTrang(req, res, next);
+});
 app.get('/pages/player.html', yeuCauDangNhapTrang);
 
 // 3. Thư mục public/: trình duyệt xin file nào thì trả file đó (HTML, CSS, JS, ảnh)
@@ -39,6 +44,7 @@ app.use(express.static(path.join(__dirname, '..', 'public')));
 // 4. Các đường dẫn API
 app.use('/api/auth', require('./routes/auth.routes'));
 // TODO Thắng: app.use('/api/games', require('./routes/game.routes'));
+app.use('/api/phien-choi', require('./routes/phien-choi.routes'));
 
 // API thử: kiểm tra server còn sống
 app.get('/api/ping', (req, res) => {
@@ -49,6 +55,7 @@ app.get('/api/ping', (req, res) => {
 const server = http.createServer(app);
 const io = new Server(server);
 require('./sockets/room.socket')(io);
+require('./sockets/input.socket')(io); // thao tác phím/chuột: trình duyệt máy chủ -> agent (QD-11)
 
 // Cho file test (tests/*.test.js) mượn app + server để tự bật ở cổng riêng
 module.exports = { app, server };

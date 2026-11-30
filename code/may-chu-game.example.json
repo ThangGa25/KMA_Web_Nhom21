@@ -1,0 +1,23 @@
+{
+  "_ghiChu": "Chép file này thành may-chu-game.json rồi sửa đường dẫn theo máy bạn. may-chu-game.json KHÔNG lên Git (mỗi máy cài game một chỗ). Trong JSON phải viết \\\\ thay cho \\. Game không có file exe thì tự ẩn khỏi danh sách.",
+  "_ghiChuTruong": "exe = file chạy game. chuot (tùy chọn) = 'khoa' cho game 3D xoay camera, bỏ trống = 'tuyet-doi' (bấm vào vị trí). tienTrinh (tùy chọn) = tên tiến trình có cửa sổ game nếu khác tên file exe (game có trình khởi chạy).",
+  "trinhDuyet": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+  "games": {
+    "it-takes-two": {
+      "exe": "C:\\APP\\It Takes Two\\Nuts\\Binaries\\Win64\\ItTakesTwo.exe",
+      "chuot": "khoa"
+    },
+    "supertuxkart": {
+      "exe": "C:\\APP\\GameVat\\SuperTux\\SuperTuxKart 1.5\\supertuxkart.exe"
+    },
+    "pikachu-co-dien-2": {
+      "exe": "C:\\APP\\GameVat\\Pikachu\\GAME-PIKACHU-CO-DIEN-2.exe"
+    },
+    "flappy-bird": {
+      "exe": "C:\\APP\\GameVat\\Flappybird\\flappybird.exe"
+    },
+    "plants-vs-zombies": {
+      "exe": "C:\\Program Files (x86)\\PopCap Games\\Plants vs. Zombies\\PlantsVsZombies.exe"
+    }
+  }
+}
