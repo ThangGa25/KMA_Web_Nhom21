@@ -892,3 +892,119 @@ html.che-do-sang .nut-icon .icon-mat-trang { display: block; }
   .luoi-3 { grid-template-columns: 1fr; }
   .luoi-4 { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* ===== TRANG MÁY CHỦ (host.html). Người làm: Thăng ===== */
+/* Lưới 2 cột: video bên trái co giãn, bảng điều khiển bên phải rộng 300px */
+.host-luoi {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 24px;
+  padding-top: 32px;
+  padding-bottom: 32px;
+}
+
+.host-khung-video {
+  position: relative;
+  aspect-ratio: 16 / 9;          /* giữ khung đúng tỉ lệ màn hình 16:9 */
+  background: #000;
+  border: 1px solid var(--vien);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.host-khung-video video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;           /* thu nhỏ vừa khung, không cắt mất hình */
+  display: block;
+}
+.host-chu-trong {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--chu-mo);
+}
+.host-chu-trong[hidden] { display: none; }
+/* Đẩy khu tài khoản sát mép phải thanh menu (chỉ trang host, không ảnh hưởng trang chủ) */
+.host-day-phai { margin-left: auto; }
+
+.host-bang {
+  background: var(--nen-the);
+  border: 1px solid var(--vien);
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-self: start;
+}
+.host-nhan {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--chu-mo);
+}
+.host-ma-phong {
+  margin: 0;
+  font: 800 40px/1.1 Consolas, "Courier New", monospace;
+  letter-spacing: 0.12em;
+  color: var(--cyan);
+}
+.host-goi-y { margin: 0; font-size: 13px; color: var(--chu-mo); }
+.host-gach { width: 100%; border: none; border-top: 1px solid var(--vien); margin: 8px 0; }
+
+.host-trang-thai { margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+/* Chấm tròn đổi màu theo data-loai mà host.js gán */
+.cham-trang-thai {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--chu-mo);
+  flex-shrink: 0;
+}
+.host-trang-thai[data-loai="cho"] .cham-trang-thai { background: #facc15; }
+.host-trang-thai[data-loai="ok"] .cham-trang-thai { background: #22c55e; }
+.host-trang-thai[data-loai="loi"] .cham-trang-thai { background: #ef4444; }
+
+.host-nut { width: 100%; text-align: center; }
+.host-nut:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+/* Màn hình hẹp (điện thoại): xếp 1 cột */
+@media (max-width: 800px) {
+  .host-luoi { grid-template-columns: 1fr; }
+}
+
+/* ===== TRANG NGƯỜI CHƠI (player.html) – dùng lại host-*, chỉ thêm ô nhập mã. Người làm: Thăng ===== */
+.player-form { display: flex; flex-direction: column; gap: 8px; }
+.player-o-ma {
+  font: 800 28px/1.2 Consolas, "Courier New", monospace;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;     /* gõ chữ thường vẫn hiện chữ hoa */
+  text-align: center;
+  color: var(--cyan);
+}
+.player-o-ma:disabled { opacity: 0.6; }
+
+/* Ô số đo FPS / độ phân giải / ping ở trang player. Người làm: Thăng */
+.player-so-do {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.player-so-do div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 4px;
+  border: 1px solid var(--vien);
+  border-radius: 10px;
+  text-align: center;
+}
+.player-so-do span { font-size: 11px; color: var(--chu-mo); }
+.player-so-do b { font: 700 16px/1.3 Consolas, "Courier New", monospace; color: var(--cyan); }
