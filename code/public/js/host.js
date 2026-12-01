@@ -31,27 +31,32 @@ let ketNoi = null;
 // Mức 2.5 (khác mạng) sẽ thêm iceServers ở đây.
 const CAU_HINH_WEBRTC = { iceServers: [] };
 
-// ===== CHẾ ĐỘ TỰ ĐỘNG (30/11) =====
-// Người chơi bấm "Chơi" -> bộ điều phối (src/services/dieu-phoi.js) bật game rồi tự mở trang này kèm
-// ?phien=...&ve=... trong một Edge riêng. Edge đó được bật cờ tự chọn cửa sổ game, nên không ai phải bấm.
-// Không có 2 tham số này = chế độ tay như cũ (người ngồi máy host tự bấm Chia sẻ).
+// ===== CHẾ ĐỘ TỰ ĐỘNG (30/11; mức 2 – nhiều máy chủ game, QD-14) =====
+// Người chơi bấm "Chơi" -> bộ điều phối TRUNG TÂM chọn một máy chủ game -> máy đó bật game rồi tự mở trang này
+// ở localhost CỦA NÓ, kèm ?phien=...&ve=...&trungTam=... trong một Edge riêng có cờ tự chọn cửa sổ game.
+// Không có phien + ve = chế độ tay như cũ (người đăng nhập ở trung tâm tự bấm Chia sẻ).
 const thamSoUrl = new URLSearchParams(location.search);
 const PHIEN = thamSoUrl.get('phien');
-const VE = thamSoUrl.get('ve'); // "vé" bí mật, chứng minh với server mình là trình duyệt máy chủ thật
+const VE = thamSoUrl.get('ve'); // "vé" bí mật, chứng minh với máy chủ game mình là trình duyệt máy chủ thật
 const tuDong = Boolean(PHIEN && VE);
+const TRUNG_TAM = thamSoUrl.get('trungTam'); // vd http://192.168.1.119:3000
 let henGioKetThuc = null; // người chơi rời mà không quay lại sau 30 giây -> kết thúc phiên, tắt game
 
-// Kết nối Socket.IO tới server (hàm io() có sẵn nhờ file /socket.io/socket.io.js).
-// Chế độ tự động: kèm vé ngay lúc kết nối -> server (input.socket.js) mới chịu nhận 'thao-tac' từ trang này.
-const socket = io(tuDong ? { auth: { phien: PHIEN, ve: VE } } : {});
+// Kết nối Socket.IO (hàm io() có sẵn nhờ file /socket.io/socket.io.js). Chế độ tự động có HAI kết nối:
+//   socket       -> MÁY TRUNG TÂM: signaling (tao-phong, offer/answer/ice) – nơi người chơi cũng kết nối tới
+//   socketMayChu -> MÁY CHỦ GAME (chính máy này, localhost): gửi phím/chuột cho agent, kèm vé
+// Chế độ tay: chỉ 1 kết nối tới chính trang đang mở (trung tâm).
+const socket = tuDong && TRUNG_TAM ? io(TRUNG_TAM) : io();
+const socketMayChu = tuDong ? io({ auth: { phien: PHIEN, ve: VE } }) : null;
 
-// Thao tác người chơi gửi tới qua DataChannel -> chuyển lên server cho agent bấm vào game.
-// Chế độ tay (người ngồi máy host tự chia sẻ) KHÔNG có agent: ai đó điều khiển máy mình mà không có phiên là nguy hiểm.
+// Thao tác người chơi gửi tới qua DataChannel -> chuyển cho agent trên máy này.
+// Chế độ tay KHÔNG có agent: ai đó điều khiển máy mình mà không có phiên là nguy hiểm.
 function chuyenThaoTac(thaoTac) {
-  if (tuDong) socket.emit('thao-tac', thaoTac);
+  if (socketMayChu) socketMayChu.emit('thao-tac', thaoTac);
 }
 
-// Báo cho bộ điều phối: 'bao-cao' (mã phòng / lỗi) hoặc 'ket-thuc'
+// Báo cho máy chủ game (đường dẫn tương đối = chính máy này): 'bao-cao' (mã phòng / lỗi) hoặc 'ket-thuc'.
+// Máy chủ game tự chuyển tiếp lên trung tâm.
 function baoDieuPhoi(viec, duLieu = {}) {
   if (!tuDong) return;
   fetch(`/api/phien-choi/${PHIEN}/${viec}`, {

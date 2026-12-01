@@ -101,3 +101,20 @@ Hiểu nhầm hay gặp: "2 người chơi Pikachu thì phải nhân bản game"
    - **Card phổ thông (GeForce) bị nhà sản xuất hạn chế** chia cho máy ảo, nên máy chủ thật dùng card dòng data center.
 
    Nhóm mình: máy chủ là laptop, 16 GB RAM, RTX 3050 4 GB, Windows 11 Home. Home không có Hyper-V Manager, và máy ảo VMware/VirtualBox không dùng được card thật (chỉ có card ảo yếu). Vì vậy game nặng chạy trên máy thật, máy ảo (nếu làm) chỉ chạy game 2D nhẹ. **RAM là giới hạn chính**: mỗi máy ảo Windows cần khoảng 4 GB, nên tối đa 1 máy ảo.
+
+---
+
+## 3. Nhiều máy chủ game: trung tâm + máy chủ game (QD-14, chọn 30/11)
+
+**Đã chọn:** 2 chương trình. `npm start` là **trung tâm**: web, CSDL, signaling, bộ điều phối. `npm run may-chu` là **máy chủ game**: bật game, Edge, agent. Máy chủ game kết nối về trung tâm qua kênh Socket.IO `/may-chu` bằng khóa chung.
+**Đã bỏ:** mỗi máy chạy một web riêng (tài khoản riêng, người chơi tự chọn địa chỉ máy); máy chủ game hỏi trung tâm bằng `fetch` mỗi giây (chậm, tự lo việc nối lại).
+
+**Câu thầy có thể hỏi:**
+1. *Người chơi bấm Chơi thì chuyện gì xảy ra, qua những máy nào?*
+   → Trình duyệt người chơi gọi API ở trung tâm. Bộ điều phối chọn máy rảnh có game, gửi lệnh `bat-game` kèm **vé** qua kênh `/may-chu`. Máy chủ game bật game, mở Edge ở `localhost` của nó, và Edge tạo phòng ở trung tâm. Máy chủ game báo `san-sang` kèm mã phòng. Trang người chơi (hỏi trạng thái mỗi giây) nhận mã và tự vào phòng. Từ đây video và phím đi **thẳng** giữa 2 máy qua WebRTC, không qua trung tâm.
+2. *Người lạ trong mạng có giả làm máy chủ game được không?* → Không, vì kênh `/may-chu` đòi khóa `MAY_CHU_KHOA` trong `.env` (không lên Git). Khóa được so bằng `crypto.timingSafeEqual`, để kẻ gian không đo thời gian trả lời mà đoán dần từng ký tự. Ngoài ra máy chủ game chỉ được báo trạng thái cho **phiên của chính nó**.
+3. *Vì sao trang host mở ở `localhost` của máy chủ game mà không mở thẳng từ trung tâm?* → `getDisplayMedia` (chia sẻ màn hình) chỉ chạy trên localhost hoặc https. Mở `http://IP-trung-tâm` là bị trình duyệt chặn.
+4. *CORS là gì, sao phải bật?* → Trình duyệt mặc định cấm trang ở địa chỉ A gọi tới máy B. Trang host ở `localhost:3001` phải nối signaling tới trung tâm `IP:3000` (địa chỉ khác), nên trung tâm phải cho phép. Nhóm chỉ cho trang ở `localhost`/`127.0.0.1`, không mở cửa cho mọi trang web.
+5. *Vì sao máy chủ game nghe ở `127.0.0.1` còn trung tâm nghe ở `0.0.0.0`?* → Trung tâm phải cho máy khác vào (người chơi). Phần web nhỏ của máy chủ game chỉ dành cho Edge trên chính máy đó. Nghe ở `127.0.0.1` thì máy khác không gọi được `bao-cao` hay `thao-tac`.
+6. *Hết máy thì sao? Một máy chủ game rớt mạng thì sao?* → Hết máy: báo 409 "Hết máy rảnh" (ngoài kia có hàng đợi, nhóm chưa làm). Rớt mạng: trung tâm thấy `disconnect`, chuyển phiên trên máy đó sang lỗi "mất kết nối". Máy chủ game mất trung tâm thì tự tắt game cho sạch máy.
+7. *Tắt trung tâm thì sao?* → Danh sách máy và phiên nằm trong RAM nên mất hết. Máy chủ game tự kết nối lại khi trung tâm bật lên. Ngoài kia lưu trạng thái vào CSDL hoặc Redis và chạy nhiều trung tâm dự phòng. Đây là điểm yếu thật, nên tự nói ra.

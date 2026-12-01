@@ -1,7 +1,8 @@
-// Nhận yêu cầu HTTP về phiên chơi, gọi bộ điều phối, trả JSON. Người làm: Thăng + Mây (30/11)
+// Nhận yêu cầu HTTP về phiên chơi, gọi bộ điều phối trung tâm, trả JSON. Người làm: Thăng + Mây (30/11)
+// Báo cáo mã phòng của trình duyệt máy chủ giờ gửi tới MÁY CHỦ GAME (src/may-chu-game.js), không qua đây (mức 2).
 const dieuPhoi = require('../services/dieu-phoi');
 
-// Bọc mọi hàm: lỗi có status (409 bận, 404 không có game...) thì trả đúng mã đó, lỗi khác thì 500
+// Bọc mọi hàm: lỗi có status (409 hết máy, 404 không có game...) thì trả đúng mã đó, lỗi khác thì 500
 function boc(xuLy) {
   return (req, res) => {
     try {
@@ -13,7 +14,7 @@ function boc(xuLy) {
   };
 }
 
-// GET /api/phien-choi/games -> game máy chủ này bật được
+// GET /api/phien-choi/games -> game có ít nhất 1 máy chủ game đang kết nối, kèm số máy rảnh
 const danhSachGame = boc((req, res) => {
   res.json({ ok: true, games: dieuPhoi.layGameChoiDuoc() });
 });
@@ -26,22 +27,15 @@ const batDau = boc((req, res) => {
   res.status(201).json({ ok: true, phienId: phien.id });
 });
 
-// GET /api/phien-choi/:id -> { trangThai, maPhong, loi }
+// GET /api/phien-choi/:id -> { trangThai, maPhong, loi, cheDoChuot, tenMayChu }
 const trangThai = boc((req, res) => {
   res.json({ ok: true, ...dieuPhoi.layTrangThai(req.params.id, req.session.user.id) });
 });
 
-// POST /api/phien-choi/:id/bao-cao  { ve, maPhong } hoặc { ve, loi } — chỉ trình duyệt máy chủ gọi
-const baoCao = boc((req, res) => {
-  const { ve, maPhong, loi } = req.body || {};
-  dieuPhoi.nhanBaoCao(req.params.id, ve, { maPhong, loi });
-  res.json({ ok: true });
-});
-
-// POST /api/phien-choi/:id/ket-thuc  — người chơi (có đăng nhập) hoặc trình duyệt máy chủ (có vé)
+// POST /api/phien-choi/:id/ket-thuc — người chơi bấm Thoát
 const ketThuc = boc((req, res) => {
-  dieuPhoi.ketThuc(req.params.id, { userId: req.session?.user?.id, ve: req.body?.ve });
+  dieuPhoi.ketThuc(req.params.id, req.session.user.id);
   res.json({ ok: true });
 });
 
-module.exports = { danhSachGame, batDau, trangThai, baoCao, ketThuc };
+module.exports = { danhSachGame, batDau, trangThai, ketThuc };

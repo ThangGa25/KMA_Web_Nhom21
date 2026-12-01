@@ -227,7 +227,7 @@ async function taiDanhSachGame() {
   if (!res.ok) return;
   const { games } = await res.json();
   if (!games.length) {
-    dsGame.innerHTML = '<p class="host-goi-y">Máy chủ này chưa cài game nào để tự bật.</p>';
+    dsGame.innerHTML = '<p class="host-goi-y">Chưa có máy chủ game nào kết nối (máy chủ chạy <b>npm run may-chu</b>).</p>';
     return;
   }
   dsGame.replaceChildren(
@@ -235,7 +235,9 @@ async function taiDanhSachGame() {
       const nut = document.createElement('button');
       nut.type = 'button';
       nut.className = 'nut nut-vien host-nut';
-      nut.textContent = `▶ ${game.ten}`; // textContent (không innerHTML): tên game có ký tự lạ cũng không thành code
+      // textContent (không innerHTML): tên game có ký tự lạ cũng không thành code
+      nut.textContent = `▶ ${game.ten} · ${game.soMayRanh}/${game.soMay} máy rảnh`;
+      if (!game.soMayRanh) nut.title = 'Các máy chủ có game này đều đang có người chơi';
       nut.addEventListener('click', () => choiGame(game.id));
       return nut;
     })
@@ -283,7 +285,8 @@ async function hoiTrangThai() {
     khoaNutGame(false);
     return;
   }
-  datTrangThai(CHU_TRANG_THAI_PHIEN[ketQua.trangThai] || 'Đang chuẩn bị...', 'cho');
+  const oMay = ketQua.tenMayChu ? ` [máy ${ketQua.tenMayChu}]` : '';
+  datTrangThai((CHU_TRANG_THAI_PHIEN[ketQua.trangThai] || 'Đang chuẩn bị...') + oMay, 'cho');
   henGioHoi = setTimeout(hoiTrangThai, 1000);
 }
 
@@ -292,6 +295,11 @@ taiDanhSachGame().then(() => {
   const gameTuUrl = Number(new URLSearchParams(location.search).get('game'));
   if (gameTuUrl) choiGame(gameTuUrl);
 });
+
+// Số máy rảnh thay đổi khi người khác vào/ra -> lúc chưa chơi thì cứ 5 giây làm mới danh sách 1 lần
+setInterval(() => {
+  if (!phienId && !dangOTrongPhong) taiDanhSachGame().catch(() => {});
+}, 5000);
 
 // ===== ĐIỀU KHIỂN: GỬI PHÍM + CHUỘT SANG MÁY CHỦ (QD-11, 30/11) =====
 // Bắt phím/chuột trên trang này -> gửi qua DataChannel "input" (giao ước ở du-an/CHIA_VIEC.md mục 4)

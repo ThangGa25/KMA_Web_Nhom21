@@ -21,25 +21,34 @@ Khi đang code dùng `npm run dev`: sửa file là server tự khởi động l�
 | `src/controllers/` | Xử lý yêu cầu, trả kết quả |
 | `src/models/` | Đọc/ghi database SQLite |
 | `src/middlewares/` | Kiểm tra trước khi vào (ví dụ: đã đăng nhập chưa) |
-| `src/sockets/` | Socket.IO signaling cho stream |
-| `src/services/` | Logic không thuộc riêng HTTP: `dieu-phoi.js` = bộ điều phối (bấm Chơi → máy chủ tự bật game) |
+| `src/sockets/` | Socket.IO: `room.socket.js` signaling, `may-chu.socket.js` kênh máy chủ game (trung tâm), `input.socket.js` phím/chuột (máy chủ game) |
+| `src/services/` | Logic không thuộc riêng HTTP: `dieu-phoi.js` bộ điều phối trung tâm, `chay-game.js` bật game trên máy chủ game, `agent-input.js` bấm phím giả |
+| `src/may-chu-game.js` | Chương trình máy chủ game (`npm run may-chu`) |
 | `src/database/` | `db.js` mở CSDL + chạy migration; `migrations/` các file đổi cấu trúc đánh số; `session-store.js` lưu phiên đăng nhập; `seed.js` dữ liệu mẫu |
 | `public/` | File trình duyệt tải về: `pages/`, `css/`, `js/`, `img/` |
 | `tests/` | `*.test.js` kiểm thử tự động (`npm test`), `ca-thu.md` ca thử bằng tay |
 
 Mỗi file có dòng chú thích đầu ghi **làm gì** và **ai làm**.
 
-## Máy chủ tự bật game (chỉ máy làm máy chủ, Windows)
-Người chơi bấm **▶ It Takes Two** ở trang Chơi ngay → server bật game → mở một Edge riêng tự chia sẻ cửa sổ game → người chơi tự vào phòng.
-Cần làm 1 lần trên máy máy chủ:
-```
-cd code
-copy may-chu-game.example.json may-chu-game.json
-```
-Mở `may-chu-game.json`, sửa đường dẫn Edge và file `.exe` của game theo máy bạn (trong JSON viết hai dấu `\\` thay cho một dấu `\`). File này không lên Git.
-Máy không có file này vẫn chạy bình thường, chỉ là danh sách "máy chủ tự bật" trống.
+## Nhiều máy chủ game (mức 2, QD-14)
+Có **2 loại chương trình**, cùng một bộ code:
 
-**Điều khiển (QD-11):** khi đang chơi game máy chủ tự bật, phím/chuột trên trang Chơi ngay được gửi qua DataChannel → `host.js` → `src/sockets/input.socket.js` → `src/services/agent-input.js` (kiểm tra, chặn Alt+Tab/Alt+F4/phím Windows) → `scripts/agent-input.ps1` (gọi `SendInput` của Windows). Agent chỉ bấm khi cửa sổ game ở phía trước. Game 3D ghi `"chuot": "khoa"` trong `may-chu-game.json` để dùng chế độ khóa chuột.
+| Lệnh | Là gì | Ai chạy |
+|---|---|---|
+| `npm start` | **Máy trung tâm** (`src/app.js`): web, CSDL, đăng nhập, signaling, bộ điều phối (`src/services/dieu-phoi.js`) chọn máy rảnh | Chỉ 1 máy (máy Thăng) |
+| `npm run may-chu` | **Máy chủ game** (`src/may-chu-game.js`): kết nối về trung tâm, nhận lệnh bật game, chạy game + Edge + agent (`src/services/chay-game.js`). Chỉ Windows | Mỗi laptop cho mượn (máy trung tâm cũng chạy được, mở Terminal thứ 2) |
+
+Người chơi bấm **▶ SuperTuxKart · 1/2 máy rảnh** → trung tâm chọn máy rảnh có game → máy đó bật game, mở Edge riêng (trang host ở **localhost của máy đó**) tự chia sẻ cửa sổ game → người chơi tự vào phòng. Hết máy rảnh thì báo "Hết máy rảnh".
+
+**Dựng một máy chủ game (làm 1 lần trên máy đó):**
+1. `git pull`, `cd code`, `npm install`.
+2. `copy may-chu-game.example.json may-chu-game.json`, sửa đường dẫn Edge và file `.exe` theo máy đó (trong JSON viết `\\`). Game không có file exe thì tự bỏ qua.
+3. Mở `.env`, thêm 3 dòng (xem `.env.example`): `MAY_CHU_KHOA=` **giống hệt máy trung tâm**, `TRUNG_TAM=http://<IP Wi-Fi máy trung tâm>:3000`, `MAY_CHU_PORT=3001`. Máy trung tâm tự chạy máy chủ game thì để `TRUNG_TAM=http://localhost:3000`.
+4. `npm run may-chu` → thấy `[Máy chủ game] Đã kết nối trung tâm ...` là đúng. Thấy `Sai khóa máy chủ` = khóa khác nhau; thấy lỗi mạng = sai IP/tường lửa máy trung tâm.
+
+`may-chu-game.json` và `.env` không lên Git. Khóa máy chủ gửi riêng cho nhau (tin nhắn riêng), không dán lên nhóm chung.
+
+**Điều khiển (QD-11):** khi đang chơi game máy chủ tự bật, phím/chuột trên trang Chơi ngay được gửi qua DataChannel → `host.js` (trên máy chủ game) → `src/sockets/input.socket.js` (chạy trong `may-chu-game.js`) → `src/services/agent-input.js` (kiểm tra, chặn Alt+Tab/Alt+F4/phím Windows) → `scripts/agent-input.ps1` (gọi `SendInput` của Windows). Agent chỉ bấm khi cửa sổ game ở phía trước. Game 3D ghi `"chuot": "khoa"` trong `may-chu-game.json` để dùng chế độ khóa chuột.
 
 ## Kiểm thử tự động
 ```

@@ -31,7 +31,12 @@
 - 30/11: `C:\APP\GameVat\PvZ\plantsvszombies_..._en_3_1.exe` là **bộ cài** PopCap (có DRM), không phải game. Cài xong mới có `PlantsVsZombies.exe`; DRM có thể mở tiến trình con tên khác → nếu không tìm thấy cửa sổ thì điền `tienTrinh` trong may-chu-game.json.
 - 30/11: Thăng đang dùng máy thì đừng tự chạy thử bấm phím giả (lần thử Notepad bị cắt ngang) → để Thăng tự thử.
 
+- 30/11: Mây thử bằng Git Bash: `cmd &` rồi `kill $!` KHÔNG tắt được node.exe trên Windows (tiến trình sót lại) → dùng PowerShell `Start-Process -PassThru` + `Stop-Process -Id`. Sau khi thử luôn kiểm tra còn node.exe nào không.
+- 30/11: Tên đăng nhập phải ≥ 3 ký tự (auth.controller của Phúc) – test dùng tên ngắn sẽ hỏng dây chuyền.
+
 ## 4. Nhật ký của Mây (mới nhất ở trên)
+
+- 2026-11-30 | Thăng chốt làm mức 2 (trung tâm + nhiều máy chủ game) TRƯỚC 03/12 dù Mây khuyên để sau; Mây làm theo, ghi mốc an toàn trưa 02/12. Code xong, 33/33 test, chưa thử trình duyệt thật.
 
 - 2026-11-30 | Thăng nhờ "làm hết mọi thứ" + thêm 4 game ở `C:\APP\GameVat`. Đã code xong điều khiển + 2 chế độ chuột (QD-12), 26/26 test; chưa thử tay.
 
