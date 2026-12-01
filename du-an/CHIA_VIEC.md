@@ -70,7 +70,10 @@ Mỗi người làm **một tính năng từ đầu đến cuối**: trang HTML 
 { "type": "move",  "dx": 5, "dy": -3 }
 { "type": "wheel", "dy": 100 }
 { "type": "nha-het" }
+{ "type": "fps",   "fps": 60 }
 ```
+
+- `fps` (01/12): người chơi ghim 30 / 60 / 90 FPS. **Host tự xử lý** (đổi FPS quay màn hình + trần FPS bộ nén, quá tải thì hạ độ phân giải giữ FPS), không chuyển cho agent.
 
 - `pos`: vị trí chuột, tỉ lệ 0–1 trên khung hình (chế độ **tuyệt đối**, mặc định – game 2D bấm vào ô). `move`: độ dịch (chế độ **khóa**, game 3D). Game nào dùng chế độ nào ghi ở `may-chu-game.json` (`"chuot": "khoa"`).
 - `nha-het`: nhả mọi phím/nút đang giữ (người chơi Alt+Tab, rời phòng, mất kết nối).

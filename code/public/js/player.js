@@ -147,6 +147,7 @@ socket.on('offer', async ({ sdp }) => {
     if (e.channel.label !== 'input') return;
     kenhInput = e.channel;
     kenhInput.addEventListener('open', capNhatChuDieuKhien);
+    kenhInput.addEventListener('open', guiFps); // vừa nối xong -> báo máy chủ FPS đã chọn
     kenhInput.addEventListener('close', capNhatChuDieuKhien);
   });
 
@@ -204,6 +205,35 @@ nutThoat.addEventListener('click', () => {
   veTrangThaiBanDau();
   datTrangThai('Đã thoát phòng');
 });
+
+// ===== GHIM FPS 30 / 60 / 90 (01/12) =====
+// Bấm nút -> gửi { type: 'fps', fps } qua DataChannel "input" -> host.js tự chỉnh (không qua agent).
+// Nhớ lựa chọn trong localStorage để lần sau vào phòng khỏi chọn lại.
+// Phòng nhập mã tay cũng dùng được (chỉnh hình không nguy hiểm như bấm phím hộ).
+const chonFps = document.getElementById('chon-fps');
+let fpsDaChon = Number(localStorage.getItem('playnow_fps')) || 60;
+
+function veNutFps() {
+  chonFps.querySelectorAll('button').forEach((nut) => {
+    nut.classList.toggle('dang-chon', Number(nut.dataset.fps) === fpsDaChon);
+  });
+}
+
+function guiFps() {
+  if (kenhInput && kenhInput.readyState === 'open') {
+    kenhInput.send(JSON.stringify({ type: 'fps', fps: fpsDaChon }));
+  }
+}
+
+chonFps.addEventListener('click', (e) => {
+  const nut = e.target.closest('button[data-fps]');
+  if (!nut) return;
+  fpsDaChon = Number(nut.dataset.fps);
+  localStorage.setItem('playnow_fps', fpsDaChon);
+  veNutFps();
+  guiFps(); // chưa vào phòng thì thôi, lúc kênh mở sẽ tự gửi
+});
+veNutFps();
 
 // ===== CHỌN GAME, MÁY CHỦ TỰ BẬT (30/11) =====
 // Bấm game -> POST /api/phien-choi -> bộ điều phối bật game + mở trình duyệt máy chủ

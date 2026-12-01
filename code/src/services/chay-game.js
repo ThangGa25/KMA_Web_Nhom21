@@ -1,5 +1,6 @@
-// CHẠY GAME trên MỘT máy chủ game: bật game -> mở trình duyệt máy chủ tự chia sẻ cửa sổ game -> bật agent -> dọn dẹp.
-// Người làm: Thăng + Mây (30/11; tách từ dieu-phoi.js khi làm nhiều máy chủ – QD-14)
+// CHẠY GAME trên MỘT máy chủ game: bật game -> tìm cửa sổ game -> bật máy chủ stream (ffmpeg + WebRTC, QD-15)
+// chỉ quay đúng cửa sổ đó -> bật agent -> dọn dẹp.
+// Người làm: Thăng + Mây (30/11; tách từ dieu-phoi.js khi làm nhiều máy chủ – QD-14; 01/12 thay Edge bằng stream-host – QD-15)
 //
 // Ai gọi file này? src/may-chu-game.js (chương trình "npm run may-chu" chạy trên từng laptop cho mượn làm máy chủ).
 // Lệnh "bật game X cho phiên Y" đến từ BỘ ĐIỀU PHỐI TRUNG TÂM (src/services/dieu-phoi.js) qua Socket.IO.
@@ -12,16 +13,18 @@ const path = require('path');
 const { spawn, execFile } = require('child_process');
 const config = require('../config');
 const agentInput = require('./agent-input'); // bấm phím/chuột giả vào game (QD-11)
+const { taoMayChuStream } = require('./stream-host'); // ffmpeg + WebRTC, thay Edge (QD-15)
 
 const FILE_CAU_HINH = path.join(__dirname, '..', '..', 'may-chu-game.json');
-// Hồ sơ trình duyệt RIÊNG cho máy chủ. Bắt buộc: nếu dùng chung hồ sơ với Edge bạn đang mở,
-// Edge sẽ chuyển lệnh sang cửa sổ cũ và BỎ QUA cờ tự chọn cửa sổ.
-const THU_MUC_HO_SO = path.join(__dirname, '..', '..', '.trinh-duyet-may-chu');
+const FILE_VI_TRI = path.join(__dirname, '..', '..', 'scripts', 'vi-tri-cua-so.ps1');
 
 const CHO_CUA_SO_TOI_DA = 90 * 1000; // game nặng có thể mất cả phút mới hiện cửa sổ
-const CHO_HOST_TOI_DA = 45 * 1000;   // trình duyệt máy chủ phải báo mã phòng trong thời gian này
+const CHO_ON_DINH = 3000;            // cửa sổ vừa hiện thường còn tự đổi cỡ/đổi chỗ -> chờ chút rồi mới đo vùng quay
+const CHO_PHONG_TOI_DA = 20 * 1000;  // máy chủ stream phải có mã phòng trong thời gian này
+const CHO_NGUOI_VAO = 60 * 1000;     // có phòng mà 60 giây không ai vào (người chơi tắt trang) -> tắt game, nhường máy
+const CHO_QUAY_LAI = 30 * 1000;      // người chơi rời (F5, rớt mạng) -> 30 giây không quay lại thì kết thúc
 
-// Phiên đang chạy trên máy này (null = rảnh). { id, ve, maChay, tenTienTrinh, trangThai, henGio }
+// Phiên đang chạy trên máy này (null = rảnh). { id, ve, maChay, tenTienTrinh, trangThai, henGio, stream }
 // trangThai: 'dang-bat-game' -> 'dang-mo-may-chu' -> 'san-sang'
 let phien = null;
 
@@ -58,16 +61,41 @@ function timTieuDeCuaSo(tenTienTrinh) {
   });
 }
 
-// Tắt game + trình duyệt máy chủ. /F = ép tắt (game chưa lưu thì mất tiến trình chơi, giống máy ảo bị xóa)
-function tatTienTrinh(tenTienTrinh) {
-  const an = { windowsHide: true };
-  if (tenTienTrinh) execFile('taskkill', ['/IM', `${tenTienTrinh}.exe`, '/T', '/F'], an, () => {});
-  // Tìm đúng các tiến trình Edge dùng hồ sơ máy chủ (không đụng Edge bạn đang dùng)
-  const lenh =
-    "Get-CimInstance Win32_Process -Filter \"Name='msedge.exe'\" | " +
-    "Where-Object { $_.CommandLine -like '*trinh-duyet-may-chu*' } | " +
-    'ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }';
-  return new Promise((xong) => execFile('powershell', ['-NoProfile', '-Command', lenh], an, () => xong()));
+// Tắt game. /F = ép tắt (game chưa lưu thì mất tiến trình chơi, giống máy ảo bị xóa)
+function tatGame(tenTienTrinh) {
+  execFile('taskkill', ['/IM', `${tenTienTrinh}.exe`, '/T', '/F'], { windowsHide: true }, () => {});
+}
+
+// ===== CỬA SỔ CẦN QUAY =====
+// Hỏi Windows (scripts/vi-tri-cua-so.ps1) -> { hwnd, rong, cao } (mã số cửa sổ + kích thước phần ruột)
+function layCuaSoGame(tenTienTrinh) {
+  return new Promise((xong) => {
+    execFile('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', FILE_VI_TRI, '-TienTrinh', tenTienTrinh],
+      { windowsHide: true }, (err, stdout) => {
+        try {
+          xong(JSON.parse(stdout.trim()));
+        } catch {
+          xong({ loi: err ? err.message : 'Không đọc được thông tin cửa sổ game' });
+        }
+      });
+  });
+}
+
+// Đường dẫn ffmpeg: ghi "ffmpeg" trong may-chu-game.json, bỏ trống = gọi "ffmpeg" (phải có trong PATH)
+function duongDanFfmpeg() {
+  return docCauHinh()?.ffmpeg || 'ffmpeg';
+}
+
+// Lúc máy chủ game khởi động: ffmpeg có chạy được không, có gfxcapture (quay theo cửa sổ, cần ffmpeg 8.0+) không.
+// Trả chuỗi lỗi, hoặc null nếu ổn.
+function kiemTraFfmpeg() {
+  return new Promise((xong) => {
+    execFile(duongDanFfmpeg(), ['-hide_banner', '-filters'], { windowsHide: true, timeout: 15000 }, (err, stdout) => {
+      if (err && !stdout) return xong(`Không chạy được ffmpeg (${duongDanFfmpeg()}): ${err.message}`);
+      if (!/\bgfxcapture\b/.test(stdout)) return xong('ffmpeg quá cũ: thiếu gfxcapture (cần bản 8.0 trở lên, cài: winget install Gyan.FFmpeg)');
+      xong(null);
+    });
+  });
 }
 
 function capNhat(p, trangThai, them = {}) {
@@ -79,8 +107,21 @@ function capNhat(p, trangThai, them = {}) {
 function donDep(p) {
   clearTimeout(p.henGio);
   agentInput.tat(); // nhả hết phím rồi tắt agent TRƯỚC khi tắt game
+  if (p.stream) p.stream.dung(); // tắt ffmpeg + đóng WebRTC + đóng phòng
+  p.stream = null;
   if (phien === p) phien = null;
-  return tatTienTrinh(p.tenTienTrinh);
+  tatGame(p.tenTienTrinh);
+}
+
+// Hẹn giờ kết thúc phiên (người chơi không vào / không quay lại)
+function henKetThuc(p, miliGiay, lyDo) {
+  clearTimeout(p.henGio);
+  p.henGio = setTimeout(() => {
+    if (phien !== p) return;
+    console.log(`[Máy chủ game] Phiên ${p.id}: ${lyDo} -> kết thúc`);
+    capNhat(p, 'da-ket-thuc');
+    donDep(p);
+  }, miliGiay);
 }
 
 // Có lỗi: báo trung tâm lý do (để trang người chơi hiện ra) rồi dọn máy
@@ -103,28 +144,38 @@ async function choCuaSoGame(p) {
   return null;
 }
 
-// Bước 3: mở Edge với cờ --auto-select-desktop-capture-source: getDisplayMedia() tự chọn cửa sổ có
-// tiêu đề chứa chữ này, KHÔNG hiện hộp chọn.
-// Trang host mở ở LOCALHOST của chính máy này: getDisplayMedia chỉ chạy trên localhost/https (mở bằng IP là bị chặn).
-// Trang đó tự nối signaling về trung tâm (tham số trungTam) và gửi phím/chuột về máy này (localhost).
-function moTrinhDuyetMayChu(p, cauHinh, tieuDe) {
-  const thamSoUrl = new URLSearchParams({ phien: p.id, ve: p.ve, trungTam: config.trungTam });
-  const url = `http://localhost:${config.mayChuPort}/pages/host.html?${thamSoUrl}`;
-  const thamSo = [
-    `--user-data-dir=${THU_MUC_HO_SO}`,
-    '--no-first-run',
-    '--no-default-browser-check',
-    `--auto-select-desktop-capture-source=${tieuDe}`,
-    // Cửa sổ máy chủ bị che/thu nhỏ thì trình duyệt hay "ngủ" cho đỡ tốn pin -> tắt mấy chế độ đó
-    '--disable-backgrounding-occluded-windows',
-    '--disable-renderer-backgrounding',
-    '--disable-background-timer-throttling',
-    '--window-size=900,650',
-    '--new-window',
-    url,
-  ];
-  // spawn với mảng tham số (không qua shell) -> tiêu đề cửa sổ có ký tự lạ cũng không thành lệnh
-  spawn(cauHinh.trinhDuyet, thamSo, { detached: true, stdio: 'ignore' }).unref();
+// Bước 3: đo vùng cửa sổ game rồi bật máy chủ stream chỉ quay đúng vùng đó
+async function batStream(p, cauHinh) {
+  await new Promise((r) => setTimeout(r, CHO_ON_DINH));
+  if (phien !== p) return;
+  const vung = await layCuaSoGame(p.tenTienTrinh);
+  if (phien !== p) return;
+  if (vung.loi) return baoLoi(p, vung.loi);
+  if (!vung.rong || !vung.cao) return baoLoi(p, 'Cửa sổ game có kích thước 0 (đang thu nhỏ?)');
+  console.log(`[Máy chủ game] Quay cửa sổ ${vung.hwnd}, phần ruột ${vung.rong}x${vung.cao}`);
+
+  p.henGio = setTimeout(() => baoLoi(p, 'Máy chủ stream không tạo được phòng'), CHO_PHONG_TOI_DA);
+  p.stream = taoMayChuStream({
+    trungTam: config.trungTam,
+    ffmpeg: duongDanFfmpeg(),
+    boNen: cauHinh.boNen || 'h264_qsv',
+    bitrate: cauHinh.bitrate || '15M',
+    vung,
+    onMaPhong: (maPhong) => {
+      if (phien !== p) return;
+      capNhat(p, 'san-sang', { maPhong });
+      console.log(`[Máy chủ game] Phiên ${p.id} sẵn sàng, mã phòng ${maPhong}`);
+      // Đã có phòng -> bật agent (mất ~1–2 giây để PowerShell dịch đoạn C#)
+      agentInput.bat(p.tenTienTrinh);
+      henKetThuc(p, CHO_NGUOI_VAO, 'không ai vào phòng sau 60 giây');
+    },
+    onNguoiVao: () => clearTimeout(p.henGio), // người chơi (quay lại) kịp -> không tắt nữa
+    onNguoiRoi: () => henKetThuc(p, CHO_QUAY_LAI, 'người chơi rời quá 30 giây'),
+    // Phím/chuột đi THẲNG từ DataChannel vào agent (cùng 1 chương trình Node, không qua socket/vé nữa)
+    onThaoTac: (thaoTac) => { if (phien === p && p.trangThai === 'san-sang') agentInput.gui(thaoTac); },
+    onTrangThai: (chu) => console.log(`[Máy chủ game] ${chu}`),
+    onLoi: (chu) => baoLoi(p, chu),
+  });
 }
 
 async function chayPhien(p, cauHinh, duongDanExe) {
@@ -133,15 +184,14 @@ async function chayPhien(p, cauHinh, duongDanExe) {
   game.on('error', (err) => baoLoi(p, `Không bật được game: ${err.message}`));
   game.unref();
 
+  // Bước 2: chờ cửa sổ game
   const tieuDe = await choCuaSoGame(p);
   if (phien !== p) return;
   if (!tieuDe) return baoLoi(p, 'Game không hiện cửa sổ sau 90 giây');
-  console.log(`[Máy chủ game] Cửa sổ game: "${tieuDe}" -> mở trình duyệt máy chủ`);
+  console.log(`[Máy chủ game] Cửa sổ game: "${tieuDe}" -> bật máy chủ stream`);
 
   capNhat(p, 'dang-mo-may-chu');
-  p.henGio = setTimeout(() => baoLoi(p, 'Máy chủ không chia sẻ được cửa sổ game'), CHO_HOST_TOI_DA);
-  await tatTienTrinh(null); // lỡ còn trình duyệt máy chủ của phiên trước -> tắt, để cờ mới có tác dụng
-  moTrinhDuyetMayChu(p, cauHinh, tieuDe);
+  await batStream(p, cauHinh);
 }
 
 // ===== Các hàm may-chu-game.js gọi =====
@@ -159,47 +209,17 @@ function batDau({ phienId, ve, maChay }) {
   // Tên này được ghép vào lệnh PowerShell ở timTieuDeCuaSo -> chỉ cho chữ, số, cách, chấm, gạch
   if (!/^[\w .-]+$/.test(tenTienTrinh)) throw new Error('Tên file game có ký tự lạ');
 
-  const p = { id: phienId, ve, maChay, tenTienTrinh, trangThai: 'dang-bat-game', henGio: null };
+  const p = { id: phienId, ve, maChay, tenTienTrinh, trangThai: 'dang-bat-game', henGio: null, stream: null };
   phien = p;
   console.log(`[Máy chủ game] Bật ${maChay} cho phiên ${phienId}`);
   chayPhien(p, cauHinh, cg.exe).catch((err) => baoLoi(p, err.message));
 }
 
-function veHopLe(id, ve) {
-  return Boolean(phien && phien.id === id && ve && phien.ve === ve);
-}
-
-// Trình duyệt máy chủ (host.html trên localhost) báo về: đã có mã phòng, hoặc chia sẻ hỏng
-function nhanBaoCao(id, ve, { maPhong, loi }) {
-  if (!veHopLe(id, ve)) return false;
-  if (loi) {
-    baoLoi(phien, String(loi));
-    return true;
-  }
-  clearTimeout(phien.henGio);
-  capNhat(phien, 'san-sang', { maPhong: String(maPhong) });
-  console.log(`[Máy chủ game] Phiên ${id} sẵn sàng, mã phòng ${maPhong}`);
-  // Game đã có cửa sổ, đã chia sẻ -> bật agent (mất ~1–2 giây để PowerShell dịch đoạn C#)
-  agentInput.bat(phien.tenTienTrinh);
-  return true;
-}
-
-// Phím/chuột từ trình duyệt máy chủ (input.socket.js). Đúng phiên + vé + đã sẵn sàng mới chuyển cho agent.
-function nhanThaoTac(id, ve, thaoTac) {
-  if (!veHopLe(id, ve) || phien.trangThai !== 'san-sang') return false;
-  return agentInput.gui(thaoTac);
-}
-
-// Kết thúc phiên.
-//   - Trung tâm ra lệnh (người chơi bấm Thoát): { tuTrungTam: true }
-//   - Trình duyệt máy chủ báo (người chơi đi mất 30 giây): { ve } -> báo ngược lại cho trung tâm biết máy đã rảnh
-function ketThuc(id, { ve, tuTrungTam = false } = {}) {
+// Kết thúc phiên theo lệnh trung tâm (người chơi bấm Thoát). Người chơi bỏ đi thì henKetThuc ở trên tự lo.
+function ketThuc(id) {
   if (!phien || phien.id !== id) return false;
-  if (!tuTrungTam && !veHopLe(id, ve)) return false;
   console.log(`[Máy chủ game] Kết thúc phiên ${id}`);
-  const p = phien;
-  if (!tuTrungTam) capNhat(p, 'da-ket-thuc');
-  donDep(p);
+  donDep(phien);
   return true;
 }
 
@@ -211,6 +231,4 @@ function huyKhiMatTrungTam() {
   }
 }
 
-module.exports = {
-  datHamBao, layGameChayDuoc, batDau, veHopLe, nhanBaoCao, nhanThaoTac, ketThuc, huyKhiMatTrungTam,
-};
+module.exports = { datHamBao, layGameChayDuoc, batDau, ketThuc, huyKhiMatTrungTam, kiemTraFfmpeg };

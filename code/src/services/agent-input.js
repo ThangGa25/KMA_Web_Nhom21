@@ -1,8 +1,8 @@
 // AGENT ĐIỀU KHIỂN: nhận thao tác của người chơi -> kiểm tra -> bảo Windows bấm phím/chuột giả (QD-11). Người làm: Thăng + Mây (30/11)
 //
 // Đường đi của 1 phím bấm:
-//   player.js (bắt phím) --DataChannel "input"--> host.js (Edge trên máy chủ) --Socket.IO--> input.socket.js
-//   --> dieu-phoi.js (đúng phiên?) --> FILE NÀY (đúng phím được phép?) --stdin--> scripts/agent-input.ps1 --> SendInput
+//   player.js (bắt phím) --DataChannel "input"--> stream-host.js (Node trên máy chủ, QD-15) --> chay-game.js (đúng phiên?)
+//   --> FILE NÀY (đúng phím được phép?) --stdin--> scripts/agent-input.ps1 --> SendInput
 //
 // Vì sao tách 2 lớp? File này (JS) lo phần "được phép hay không", có test tự động (tests/agent-input.test.js).
 // File .ps1 chỉ lo bấm, chạy ở TIẾN TRÌNH RIÊNG: nó có lỗi thì server vẫn sống.

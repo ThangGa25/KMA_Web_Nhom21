@@ -31,6 +31,43 @@ let ketNoi = null;
 // Mức 2.5 (khác mạng) sẽ thêm iceServers ở đây.
 const CAU_HINH_WEBRTC = { iceServers: [] };
 
+// ===== GHIM FPS (01/12): người chơi chọn 30 / 60 / 90, gửi qua DataChannel { type: 'fps', fps } =====
+// Lỗi đã gặp: chơi 1–2 phút là tụt còn 1–2 FPS. Lý do: quay màn hình mặc định coi nội dung là "chữ/slide"
+// -> máy quá tải thì trình duyệt GIỮ NÉT, BỎ KHUNG HÌNH. Game thì ngược lại: thà mờ một chút còn hơn đứng hình.
+// Nên "ghim" = giữ số khung hình, quá tải thì hạ độ phân giải (GeForce NOW, Parsec cũng làm vậy).
+const FPS_CHO_PHEP = [30, 60, 90];
+const KICH_THUOC_TOI_DA = { width: { max: 1920 }, height: { max: 1080 } };
+let fpsGhim = 60;           // mặc định trước khi người chơi chọn
+let nguoiGuiVideo = null;   // RTCRtpSender: "người đưa hàng" của video, chỉnh được trần FPS khi đang chạy
+
+async function ghimFps(fps) {
+  if (!FPS_CHO_PHEP.includes(fps)) return; // số lạ -> bỏ
+  fpsGhim = fps;
+
+  // 1. Bảo trình duyệt QUAY màn hình đúng số khung/giây này.
+  //    applyConstraints thay TOÀN BỘ ràng buộc cũ nên phải ghi lại cả giới hạn kích thước.
+  const track = luongManHinh && luongManHinh.getVideoTracks()[0];
+  if (track) {
+    try {
+      await track.applyConstraints({ ...KICH_THUOC_TOI_DA, frameRate: { max: fps } });
+    } catch (err) {
+      console.warn('Không đổi được FPS quay màn hình:', err);
+    }
+  }
+
+  // 2. Bảo bộ NÉN video: tối đa bấy nhiêu khung, và khi quá tải thì giữ khung hình, hạ độ phân giải.
+  if (nguoiGuiVideo) {
+    const thamSo = nguoiGuiVideo.getParameters(); // phải lấy ra, sửa, rồi đặt lại ngay
+    if (thamSo.encodings && thamSo.encodings[0]) thamSo.encodings[0].maxFramerate = fps;
+    thamSo.degradationPreference = 'maintain-framerate';
+    try {
+      await nguoiGuiVideo.setParameters(thamSo);
+    } catch (err) {
+      console.warn('Không đặt được tham số bộ nén:', err);
+    }
+  }
+}
+
 // ===== CHẾ ĐỘ TỰ ĐỘNG (30/11; mức 2 – nhiều máy chủ game, QD-14) =====
 // Người chơi bấm "Chơi" -> bộ điều phối TRUNG TÂM chọn một máy chủ game -> máy đó bật game rồi tự mở trang này
 // ở localhost CỦA NÓ, kèm ?phien=...&ve=...&trungTam=... trong một Edge riêng có cờ tự chọn cửa sổ game.
@@ -80,9 +117,13 @@ async function batDauChiaSe() {
     luongManHinh = await navigator.mediaDevices.getDisplayMedia({
       // Tối đa 60 khung hình/giây; giới hạn 1920x1080 vì màn hình độ phân giải cao (vd 2880x1800)
       // làm máy nén video nặng mà mạng gửi không kịp -> giật. Máy yếu thì trình duyệt tự giảm tiếp.
-      video: { frameRate: 60, width: { max: 1920 }, height: { max: 1080 } },
+      // Xin tối đa 90 để người chơi chọn được 90; ghimFps() hạ xuống số người chơi chọn.
+      video: { frameRate: { max: 90 }, ...KICH_THUOC_TOI_DA },
       audio: false, // chưa gửi tiếng
     });
+    // Gợi ý cho trình duyệt: đây là hình CHUYỂN ĐỘNG (game), không phải slide -> ưu tiên giữ FPS
+    luongManHinh.getVideoTracks()[0].contentHint = 'motion';
+    await ghimFps(fpsGhim);
   } catch (err) {
     datTrangThai('Bạn đã hủy hoặc trình duyệt không cho chia sẻ', 'loi');
     baoDieuPhoi('bao-cao', { loi: 'Trình duyệt máy chủ không chia sẻ được cửa sổ game' });
@@ -121,7 +162,11 @@ socket.on('co-nguoi-vao', async () => {
   ketNoi = new RTCPeerConnection(CAU_HINH_WEBRTC);
 
   // 1. Gắn hình màn hình vào kết nối (giống bỏ hàng lên xe trước khi chạy)
-  luongManHinh.getTracks().forEach((track) => ketNoi.addTrack(track, luongManHinh));
+  luongManHinh.getTracks().forEach((track) => {
+    const nguoiGui = ketNoi.addTrack(track, luongManHinh);
+    if (track.kind === 'video') nguoiGuiVideo = nguoiGui;
+  });
+  ghimFps(fpsGhim); // kết nối mới -> đặt lại trần FPS cho bộ nén mới
 
   // 2. Mỗi khi trình duyệt tìm ra một đường đi (ICE) thì gửi cho player qua server
   ketNoi.addEventListener('icecandidate', (e) => {
@@ -147,6 +192,11 @@ socket.on('co-nguoi-vao', async () => {
       thaoTac = JSON.parse(e.data);
     } catch {
       return; // không phải JSON -> bỏ
+    }
+    // Tin chọn FPS là việc của host (trình duyệt), không gửi cho agent bấm phím
+    if (thaoTac && thaoTac.type === 'fps') {
+      ghimFps(Number(thaoTac.fps));
+      return;
     }
     chuyenThaoTac(thaoTac);
   });
@@ -193,6 +243,7 @@ function dongKetNoi() {
     ketNoi.close();
     ketNoi = null;
   }
+  nguoiGuiVideo = null;
 }
 
 // Mất kết nối tới server (tắt server, rớt mạng) -> phòng trên server cũng bị xóa

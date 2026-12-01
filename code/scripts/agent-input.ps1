@@ -39,9 +39,10 @@ public static class AgentInput {
   [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
   [DllImport("user32.dll")] static extern bool AttachThreadInput(uint a, uint b, bool gan);
   [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
-  [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT r);
+  [StructLayout(LayoutKind.Sequential)] struct POINT { public int X, Y; }
+  [DllImport("user32.dll")] static extern bool GetClientRect(IntPtr h, out RECT r);
+  [DllImport("user32.dll")] static extern bool ClientToScreen(IntPtr h, ref POINT p);
   [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
-  [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr h, int attr, out RECT r, int size);
   [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
 
   const uint KEYEVENTF_EXTENDEDKEY = 0x1, KEYEVENTF_KEYUP = 0x2, KEYEVENTF_SCANCODE = 0x8;
@@ -54,6 +55,7 @@ public static class AgentInput {
   static string tenTienTrinh;
   static IntPtr cuaSo = IntPtr.Zero;
   static DateTime lanDuaLenCuoi = DateTime.MinValue;
+  static DateTime lanBaoBo = DateTime.MinValue;
   static readonly HashSet<string> phimDangGiu = new HashSet<string>(); // "scan ext"
   static readonly HashSet<int> nutDangGiu = new HashSet<int>();
 
@@ -126,11 +128,14 @@ public static class AgentInput {
     return GameDangOTruoc();
   }
 
-  // Khung NHÌN THẤY của cửa sổ (bỏ viền trong suốt của Windows 10/11) – đúng phần trình duyệt chụp
+  // PHẦN RUỘT của cửa sổ (không thanh tiêu đề, không viền), tính theo tọa độ màn hình.
+  // Đúng phần ffmpeg gfxcapture quay (capture_border=0, QD-15) -> x, y tỉ lệ 0–1 của người chơi khớp với game.
   static RECT KhungCuaSo(IntPtr h) {
     RECT r;
-    if (DwmGetWindowAttribute(h, 9 /* DWMWA_EXTENDED_FRAME_BOUNDS */, out r, Marshal.SizeOf(typeof(RECT))) != 0)
-      GetWindowRect(h, out r);
+    GetClientRect(h, out r); // góc trái trên luôn là (0, 0) của chính cửa sổ
+    var goc = new POINT();
+    ClientToScreen(h, ref goc); // đổi (0, 0) đó ra tọa độ trên màn hình
+    r.Left += goc.X; r.Right += goc.X; r.Top += goc.Y; r.Bottom += goc.Y;
     return r;
   }
 
@@ -144,7 +149,14 @@ public static class AgentInput {
     }
     // Lệnh NHẢ (phím/nút lên) luôn gửi để không bao giờ kẹt phím. Còn lại phải đúng cửa sổ game.
     bool laLenhNha = (t[0] == "k" || t[0] == "b") && t[t.Length - 1] == "0";
-    if (!laLenhNha && !SanSangBam()) return;
+    if (!laLenhNha && !SanSangBam()) {
+      // Báo cho người coi máy chủ biết vì sao game không nhận (tối đa 1 lần / 3 giây cho đỡ rối log)
+      if ((DateTime.Now - lanBaoBo).TotalSeconds >= 3) {
+        lanBaoBo = DateTime.Now;
+        Console.WriteLine("bo-lenh: cua so game khong o truoc (co nguoi dang dung may chu? Windows khong cho game gianh focus)");
+      }
+      return;
+    }
 
     switch (t[0]) {
       case "k": Phim(ushort.Parse(t[1]), t[2] == "1", t[3] == "1"); break;

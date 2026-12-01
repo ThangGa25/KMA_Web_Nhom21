@@ -1,7 +1,10 @@
 {
   "_ghiChu": "Chép file này thành may-chu-game.json rồi sửa đường dẫn theo máy bạn. may-chu-game.json KHÔNG lên Git (mỗi máy cài game một chỗ). Trong JSON phải viết \\\\ thay cho \\. Game không có file exe thì tự ẩn khỏi danh sách.",
   "_ghiChuTruong": "exe = file chạy game. chuot (tùy chọn) = 'khoa' cho game 3D xoay camera, bỏ trống = 'tuyet-doi' (bấm vào vị trí). tienTrinh (tùy chọn) = tên tiến trình có cửa sổ game nếu khác tên file exe (game có trình khởi chạy).",
-  "trinhDuyet": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+  "_ghiChuStream": "QD-15: stream bằng ffmpeg 8.0 trở lên (cài: winget install Gyan.FFmpeg). ffmpeg = đường dẫn ffmpeg.exe, bỏ trống nếu gõ 'ffmpeg' trong Terminal đã chạy. boNen = 'h264_qsv' (chip Intel, máy nào có Intel cũng dùng được) hoặc 'h264_nvenc' (card NVIDIA, cần driver từ 610 trở lên). bitrate = '15M' trong LAN, Wi-Fi yếu thì '8M'.",
+  "ffmpeg": "C:\\ffmpeg\\bin\\ffmpeg.exe",
+  "boNen": "h264_qsv",
+  "bitrate": "15M",
   "games": {
     "it-takes-two": {
       "exe": "C:\\APP\\It Takes Two\\Nuts\\Binaries\\Win64\\ItTakesTwo.exe",

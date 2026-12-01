@@ -1009,6 +1009,16 @@ html.che-do-sang .nut-icon .icon-mat-trang { display: block; }
 .player-so-do span { font-size: 11px; color: var(--chu-mo); }
 .player-so-do b { font: 700 16px/1.3 Consolas, "Courier New", monospace; color: var(--cyan); }
 
+/* 3 nút ghim FPS 30/60/90 (player.html). Người làm: Thăng + Mây (01/12) */
+.player-chon-fps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.player-chon-fps .nut { padding: 6px 0; font-weight: 700; }
+.player-chon-fps .nut.dang-chon { border-color: var(--cyan); color: var(--cyan); }
+
 /* Danh sách game máy chủ tự bật (player.html). Người làm: Thăng + Mây (30/11) */
 .player-ds-game { display: flex; flex-direction: column; gap: 8px; }
 

@@ -36,19 +36,19 @@ Có **2 loại chương trình**, cùng một bộ code:
 | Lệnh | Là gì | Ai chạy |
 |---|---|---|
 | `npm start` | **Máy trung tâm** (`src/app.js`): web, CSDL, đăng nhập, signaling, bộ điều phối (`src/services/dieu-phoi.js`) chọn máy rảnh | Chỉ 1 máy (máy Thăng) |
-| `npm run may-chu` | **Máy chủ game** (`src/may-chu-game.js`): kết nối về trung tâm, nhận lệnh bật game, chạy game + Edge + agent (`src/services/chay-game.js`). Chỉ Windows | Mỗi laptop cho mượn (máy trung tâm cũng chạy được, mở Terminal thứ 2) |
+| `npm run may-chu` | **Máy chủ game** (`src/may-chu-game.js`): kết nối về trung tâm, nhận lệnh bật game, chạy game + máy chủ stream (`src/services/stream-host.js`: ffmpeg + WebRTC, QD-15) + agent (`src/services/chay-game.js`). Chỉ Windows | Mỗi laptop cho mượn (máy trung tâm cũng chạy được, mở Terminal thứ 2) |
 
-Người chơi bấm **▶ SuperTuxKart · 1/2 máy rảnh** → trung tâm chọn máy rảnh có game → máy đó bật game, mở Edge riêng (trang host ở **localhost của máy đó**) tự chia sẻ cửa sổ game → người chơi tự vào phòng. Hết máy rảnh thì báo "Hết máy rảnh".
+Người chơi bấm **▶ SuperTuxKart · 1/2 máy rảnh** → trung tâm chọn máy rảnh có game → máy đó bật game, ffmpeg quay **đúng cửa sổ game** (bị che vẫn ra đúng game) và nén bằng chip đồ họa → gửi WebRTC thẳng tới người chơi → người chơi tự vào phòng. Hết máy rảnh thì báo "Hết máy rảnh".
 
 **Dựng một máy chủ game (làm 1 lần trên máy đó):**
-1. `git pull`, `cd code`, `npm install`.
-2. `copy may-chu-game.example.json may-chu-game.json`, sửa đường dẫn Edge và file `.exe` theo máy đó (trong JSON viết `\\`). Game không có file exe thì tự bỏ qua.
-3. Mở `.env`, thêm 3 dòng (xem `.env.example`): `MAY_CHU_KHOA=` **giống hệt máy trung tâm**, `TRUNG_TAM=http://<IP Wi-Fi máy trung tâm>:3000`, `MAY_CHU_PORT=3001`. Máy trung tâm tự chạy máy chủ game thì để `TRUNG_TAM=http://localhost:3000`.
-4. `npm run may-chu` → thấy `[Máy chủ game] Đã kết nối trung tâm ...` là đúng. Thấy `Sai khóa máy chủ` = khóa khác nhau; thấy lỗi mạng = sai IP/tường lửa máy trung tâm.
+1. `git pull`, `cd code`, `npm install`. Cài ffmpeg 8.0 trở lên: `winget install Gyan.FFmpeg` (rồi đóng mở lại Terminal).
+2. `copy may-chu-game.example.json may-chu-game.json`, sửa đường dẫn `ffmpeg`, chọn `boNen` (`h264_qsv` nếu có chip Intel, `h264_nvenc` nếu card NVIDIA và driver từ 610) và file `.exe` theo máy đó (trong JSON viết `\\`). Game không có file exe thì tự bỏ qua.
+3. Mở `.env`, thêm 3 dòng (xem `.env.example`): `MAY_CHU_KHOA=` **giống hệt máy trung tâm**, `TRUNG_TAM=http://<IP Wi-Fi máy trung tâm>:3000`. Máy trung tâm tự chạy máy chủ game thì để `TRUNG_TAM=http://localhost:3000`.
+4. `npm run may-chu` → thấy `Đã kết nối trung tâm ...` và `ffmpeg OK (có gfxcapture)` là đúng. Thấy `Sai khóa máy chủ` = khóa khác nhau; thấy lỗi mạng = sai IP/tường lửa máy trung tâm.
 
 `may-chu-game.json` và `.env` không lên Git. Khóa máy chủ gửi riêng cho nhau (tin nhắn riêng), không dán lên nhóm chung.
 
-**Điều khiển (QD-11):** khi đang chơi game máy chủ tự bật, phím/chuột trên trang Chơi ngay được gửi qua DataChannel → `host.js` (trên máy chủ game) → `src/sockets/input.socket.js` (chạy trong `may-chu-game.js`) → `src/services/agent-input.js` (kiểm tra, chặn Alt+Tab/Alt+F4/phím Windows) → `scripts/agent-input.ps1` (gọi `SendInput` của Windows). Agent chỉ bấm khi cửa sổ game ở phía trước. Game 3D ghi `"chuot": "khoa"` trong `may-chu-game.json` để dùng chế độ khóa chuột.
+**Điều khiển (QD-11):** khi đang chơi game máy chủ tự bật, phím/chuột trên trang Chơi ngay được gửi qua DataChannel → `src/services/stream-host.js` (trên máy chủ game) → `chay-game.js` (đúng phiên?) → `src/services/agent-input.js` (kiểm tra, chặn Alt+Tab/Alt+F4/phím Windows) → `scripts/agent-input.ps1` (gọi `SendInput` của Windows). Agent chỉ bấm khi cửa sổ game ở phía trước: **trong lúc có người chơi, đừng dùng máy chủ game** (Windows không cho game giành focus, agent in `bo-lenh: ...`). Game 3D ghi `"chuot": "khoa"` trong `may-chu-game.json` để dùng chế độ khóa chuột.
 
 ## Kiểm thử tự động
 ```
