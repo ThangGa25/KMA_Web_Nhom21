@@ -9,7 +9,6 @@ const config = require('./config');
 const { yeuCauDangNhapTrang } = require('./middlewares/auth.middleware');
 const db = require('./database/db'); // mở CSDL + chạy migration ngay khi server khởi động
 const SQLiteSessionStore = require('./database/session-store');
-const dieuPhoi = require('./services/dieu-phoi'); // bộ điều phối: bấm Chơi -> máy chủ tự bật game
 
 const app = express();
 
@@ -31,11 +30,9 @@ app.use(
 );
 
 // 2. Chặn các trang cần đăng nhập TRƯỚC khi express.static gửi file HTML ra ngoài
-// host.html: trình duyệt máy chủ do bộ điều phối tự mở thì chưa đăng nhập -> cho qua nếu có "vé" đúng
-app.get('/pages/host.html', (req, res, next) => {
-  if (dieuPhoi.veHopLe(req.query.phien, req.query.ve)) return next();
-  return yeuCauDangNhapTrang(req, res, next);
-});
+// host.html ở trung tâm = chế độ tay (người đăng nhập tự chia sẻ màn hình). Trình duyệt máy chủ tự động
+// mở host.html ở localhost của MÁY CHỦ GAME (src/may-chu-game.js), không qua đây nữa (mức 2).
+app.get('/pages/host.html', yeuCauDangNhapTrang);
 app.get('/pages/player.html', yeuCauDangNhapTrang);
 
 // 3. Thư mục public/: trình duyệt xin file nào thì trả file đó (HTML, CSS, JS, ảnh)
@@ -53,9 +50,14 @@ app.get('/api/ping', (req, res) => {
 
 // Socket.IO cần chạy chung một "cổng" với Express, nên tạo server http bọc cả hai
 const server = http.createServer(app);
-const io = new Server(server);
+// CORS (cho phép trang ở "địa chỉ khác" kết nối tới): trình duyệt máy chủ tự động mở host.html ở
+// http://localhost:3001 của máy chủ game, rồi kết nối signaling về đây (địa chỉ khác) -> phải cho phép.
+// Chỉ cho trang ở localhost/127.0.0.1 (đúng chỗ máy chủ game mở), không mở cửa cho mọi trang web (mức 2, QD-14).
+const io = new Server(server, {
+  cors: { origin: [/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/] },
+});
 require('./sockets/room.socket')(io);
-require('./sockets/input.socket')(io); // thao tác phím/chuột: trình duyệt máy chủ -> agent (QD-11)
+require('./sockets/may-chu.socket')(io); // máy chủ game kết nối về, nhận lệnh bật game (mức 2)
 
 // Cho file test (tests/*.test.js) mượn app + server để tự bật ở cổng riêng
 module.exports = { app, server };
