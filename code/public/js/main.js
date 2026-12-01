@@ -64,14 +64,32 @@ if (hopTheLoai && nutTheLoai && bangTheLoai) {
   }
 }
 
-// ===== DỮ LIỆU GAME TẠM (DÙNG CHO SHOWCASE, TÌM KIẾM VÀ XÚC SẮC) =====
-const danhSachGame = [
-  { ten: 'Genshin Impact', theLoai: 'Action RPG', anh: '/img/genshin.jpg', moTa: 'Khám phá thế giới mở Teyvat rộng lớn, chiến đấu nguyên tố mượt mà.' },
-  { ten: 'Honkai: Star Rail', theLoai: 'Turn-based RPG', anh: '/img/hsr.jpg', moTa: 'Du hành ngân hà trên đội tàu Astral Express, đồ họa anime sắc nét.' },
-  { ten: 'Wuthering Waves', theLoai: 'Action RPG', anh: '/img/wuthering_waves.jpg', moTa: 'Nhập vai hành động tốc độ cao trong thế giới hậu tận thế.' },
-  { ten: 'VALORANT', theLoai: 'Bắn súng 5v5 FPS', anh: '/img/valorant.jpg', moTa: 'Đấu súng chiến thuật kết hợp kỹ năng đặc vụ kịch tính.' },
-  { ten: 'Counter-Strike 2', theLoai: 'Bắn súng FPS', anh: '/img/cs2.jpg', moTa: 'Tựa game bắn súng chiến thuật kinh điển trên nền Source 2.' }
+// ===== DỮ LIỆU GAME TỪ API (DÙNG CHO TÌM KIẾM NỔI VÀ XÚC SẮC; CÓ DỰ PHÒNG 5 GAME) =====
+let danhSachGame = [
+  { slug: 'genshin-impact', ten: 'Genshin Impact', theLoai: 'Action RPG', anh: '/img/genshin.jpg', moTa: 'Khám phá thế giới mở Teyvat rộng lớn, chiến đấu nguyên tố mượt mà.' },
+  { slug: 'honkai-star-rail', ten: 'Honkai: Star Rail', theLoai: 'Turn-based RPG', anh: '/img/hsr.jpg', moTa: 'Du hành ngân hà trên đội tàu Astral Express, đồ họa anime sắc nét.' },
+  { slug: 'wuthering-waves', ten: 'Wuthering Waves', theLoai: 'Action RPG', anh: '/img/wuthering_waves.jpg', moTa: 'Nhập vai hành động tốc độ cao trong thế giới hậu tận thế.' },
+  { slug: 'valorant', ten: 'VALORANT', theLoai: 'Bắn súng 5v5 FPS', anh: '/img/valorant.jpg', moTa: 'Đấu súng chiến thuật kết hợp kỹ năng đặc vụ kịch tính.' },
+  { slug: 'counter-strike-2', ten: 'Counter-Strike 2', theLoai: 'Bắn súng FPS', anh: '/img/cs2.jpg', moTa: 'Tựa game bắn súng chiến thuật kinh điển trên nền Source 2.' }
 ];
+
+// Tải toàn bộ danh sách game thật từ SQLite để hộp tìm kiếm & nút xúc sắc có đủ 10 game
+fetch('/api/games')
+  .then((res) => (res.ok ? res.json() : null))
+  .then((data) => {
+    if (data?.ok && Array.isArray(data.games) && data.games.length > 0) {
+      danhSachGame = data.games.map((g) => ({
+        slug: g.slug,
+        ten: g.ten,
+        theLoai: (g.the_loai || []).map((t) => t.ten).join(' · '),
+        anh: g.anh_bia,
+        moTa: g.mo_ta || '',
+      }));
+    }
+  })
+  .catch(() => {
+    // Nếu mất kết nối tạm thời thì giữ 5 game dự phòng ở trên
+  });
 
 // ===== SHOWCASE GAME TRÊN TRANG CHỦ =====
 const hopShowcase = document.getElementById('showcase');
@@ -165,7 +183,7 @@ if (nutMoTim && nenMoTim) {
     }
 
     dsKetQua.innerHTML = ketQua.map((g) => `
-      <a href="/pages/player.html" class="ket-qua-muc">
+      <a href="/pages/game.html?game=${encodeURIComponent(g.slug)}" class="ket-qua-muc">
         <img src="${g.anh}" alt="${g.ten}">
         <div class="ket-qua-thong-tin">
           <strong>${g.ten}</strong>
@@ -213,10 +231,7 @@ if (nutXucSac) {
     }
 
     const gameDuocChon = danhSachGame[chiSoNgauNhien];
-    if (hamChuyenSlide) hamChuyenSlide(chiSoNgauNhien);
-
-    // Ghi chú: sau khi Thắng làm xong trang chi tiết game.html thì bật dòng dưới để chuyển thẳng sang trang details:
-    // window.location.href = `/pages/game.html?ten=${encodeURIComponent(gameDuocChon.ten)}`;
+    if (hamChuyenSlide && chiSoNgauNhien < 5) hamChuyenSlide(chiSoNgauNhien);
 
     if (hopThongBao) {
       const nhan = ngonNguHienTai === 'en' ? '🎲 Random pick:' : '🎲 Game ngẫu nhiên:';
@@ -225,6 +240,11 @@ if (nutXucSac) {
       clearTimeout(boDemAnThongBao);
       boDemAnThongBao = setTimeout(() => { hopThongBao.hidden = true; }, 3000);
     }
+
+    // Chuyển sang trang chi tiết của game vừa bốc ngẫu nhiên
+    setTimeout(() => {
+      window.location.href = `/pages/game.html?game=${encodeURIComponent(gameDuocChon.slug)}`;
+    }, 350);
   });
 }
 
@@ -390,7 +410,12 @@ function apDungNgonNgu(lang) {
   ngonNguHienTai = lang;
   localStorage.setItem('playnow_lang', lang);
   document.documentElement.lang = lang;
-  document.title = boTu.page_title;
+
+  const laTrangChu =
+    window.location.pathname === '/' || window.location.pathname === '/index.html';
+  if (laTrangChu) {
+    document.title = boTu.page_title;
+  }
 
   document.querySelectorAll('[data-i18n]').forEach((el) => {
     const khoa = el.dataset.i18n;
@@ -413,6 +438,9 @@ function apDungNgonNgu(lang) {
       coHienTai.innerHTML = muc.querySelector('.co-tron').innerHTML;
     }
   });
+
+  // Báo cho các trang con (games.js, game.js) cập nhật lại nội dung theo ngôn ngữ mới
+  window.dispatchEvent(new CustomEvent('playnow:lang', { detail: lang }));
 }
 
 if (nutNgonNgu && menuNgonNgu) {
