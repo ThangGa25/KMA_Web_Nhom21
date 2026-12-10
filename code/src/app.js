@@ -42,6 +42,7 @@ app.use(express.static(path.join(__dirname, '..', 'public')));
 app.use('/api/auth', require('./routes/auth.routes'));
 app.use('/api/games', require('./routes/game.routes'));
 app.use('/api/phien-choi', require('./routes/phien-choi.routes'));
+app.use('/api/xa-hoi', require('./routes/xa-hoi.routes'));
 
 // API thử: kiểm tra server còn sống
 app.get('/api/ping', (req, res) => {

@@ -18,6 +18,9 @@ const chuTrangThai = document.getElementById('chu-trang-thai');
 const soFps = document.getElementById('so-fps');
 const soDoPhanGiai = document.getElementById('so-do-phan-giai');
 const soPing = document.getElementById('so-ping');
+const soBitrate = document.getElementById('so-bitrate');
+let mbpsThucNhan = null; // bitrate thực nhận giây vừa rồi (Mbps)
+let bitrateMayChu = null; // mức bitrate máy chủ đang đặt, vd '4M'
 
 const socket = io();
 
@@ -78,8 +81,26 @@ async function doSo() {
       const soGiay = (video.timestamp - lanDoTruoc.thoiGian) / 1000;
       const fps = (video.framesDecoded - lanDoTruoc.soKhung) / soGiay;
       soFps.textContent = Math.round(fps);
+
+      // Tình trạng mạng trong giây vừa rồi: tỉ lệ gói mất + bitrate thực nhận
+      const nhan = (video.packetsReceived || 0) - lanDoTruoc.goiNhan;
+      const mat = Math.max(0, (video.packetsLost || 0) - lanDoTruoc.goiMat);
+      const tiLeMat = nhan + mat > 0 ? mat / (nhan + mat) : 0;
+      const mbpsNhan = ((video.bytesReceived - lanDoTruoc.byteNhan) * 8) / soGiay / 1e6;
+      mbpsThucNhan = mbpsNhan;
+      veSoBitrate();
+      const rtt = duongMang && duongMang.currentRoundTripTime !== undefined
+        ? Math.round(duongMang.currentRoundTripTime * 1000)
+        : null;
+      guiSoDoMang(tiLeMat, rtt);
     }
-    lanDoTruoc = { soKhung: video.framesDecoded, thoiGian: video.timestamp };
+    lanDoTruoc = {
+      soKhung: video.framesDecoded,
+      thoiGian: video.timestamp,
+      goiNhan: video.packetsReceived || 0,
+      goiMat: video.packetsLost || 0,
+      byteNhan: video.bytesReceived || 0,
+    };
     if (video.frameWidth) soDoPhanGiai.textContent = `${video.frameWidth}x${video.frameHeight}`;
   }
   if (duongMang && duongMang.currentRoundTripTime !== undefined) {
@@ -92,10 +113,28 @@ function batDauDoSo() {
   henGioDoSo = setInterval(doSo, 1000);
 }
 
+// Gửi số đo mạng cho máy chủ mỗi giây: máy chủ dùng để tự tăng/giảm bitrate (thich-ung-bitrate.js).
+// Đi chung DataChannel "input" nhưng type:'mang' nên máy chủ không coi là phím.
+function guiSoDoMang(mat, rtt) {
+  if (kenhInput && kenhInput.readyState === 'open') {
+    kenhInput.send(JSON.stringify({ type: 'mang', mat, rtt }));
+  }
+}
+
+// Ô "Bitrate": thực nhận / mức máy chủ đang đặt
+function veSoBitrate() {
+  if (mbpsThucNhan === null) return;
+  const dat = bitrateMayChu ? ` / ${bitrateMayChu}` : '';
+  soBitrate.textContent = `${mbpsThucNhan.toFixed(1)} Mbps${dat}`;
+}
+
 function dungDoSo() {
   clearInterval(henGioDoSo);
   henGioDoSo = null;
   lanDoTruoc = null;
+  mbpsThucNhan = null;
+  bitrateMayChu = null;
+  soBitrate.textContent = '–';
   soFps.textContent = '–';
   soDoPhanGiai.textContent = '–';
   soPing.textContent = '–';
@@ -149,6 +188,16 @@ socket.on('offer', async ({ sdp }) => {
     kenhInput.addEventListener('open', capNhatChuDieuKhien);
     kenhInput.addEventListener('open', guiFps); // vừa nối xong -> báo máy chủ FPS đã chọn
     kenhInput.addEventListener('close', capNhatChuDieuKhien);
+    // Máy chủ báo mức bitrate vừa đổi (tự thích ứng theo mạng) -> hiện lên ô Bitrate
+    kenhInput.addEventListener('message', (m) => {
+      try {
+        const tin = JSON.parse(m.data);
+        if (tin.type === 'chat-luong') {
+          bitrateMayChu = tin.bitrate;
+          veSoBitrate();
+        }
+      } catch { /* tin lạ thì bỏ qua */ }
+    });
   });
 
   // Gửi đường đi ICE của mình cho host

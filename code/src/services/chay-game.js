@@ -159,7 +159,8 @@ async function batStream(p, cauHinh) {
     trungTam: config.trungTam,
     ffmpeg: duongDanFfmpeg(),
     boNen: cauHinh.boNen || 'h264_qsv',
-    bitrate: cauHinh.bitrate || '15M',
+    bitrate: cauHinh.bitrate || '15M', // mức TỐI ĐA; mạng yếu thì tự hạ xuống
+    thichUng: cauHinh.thichUngMang !== false, // đặt "thichUngMang": false trong may-chu-game.json để cố định bitrate
     vung,
     onMaPhong: (maPhong) => {
       if (phien !== p) return;

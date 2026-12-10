@@ -16,6 +16,7 @@ const dgram = require('dgram');
 const { spawn } = require('child_process');
 const { io } = require('socket.io-client');
 const ndc = require('node-datachannel');
+const { taoBoThichUng } = require('./thich-ung-bitrate');
 
 const SSRC = 42;          // "số hiệu" luồng video, ffmpeg và WebRTC phải khớp nhau
 const PAYLOAD_TYPE = 96;  // số hiệu kiểu mã nén H.264 trong SDP, ffmpeg và WebRTC phải khớp nhau
@@ -73,7 +74,8 @@ function thamSoFfmpeg({ boNen, fps, vung, rong, cao, bitrate, cong }) {
 // Trả về { dung() }.
 function taoMayChuStream(tuyChon) {
   const {
-    trungTam, ffmpeg = 'ffmpeg', boNen = 'h264_qsv', vung = null, bitrate = '15M',
+    trungTam, ffmpeg = 'ffmpeg', boNen = 'h264_qsv', vung = null, bitrate: bitrateTran = '15M',
+    thichUng: batThichUng = true, // true = tự đổi bitrate theo mạng người chơi (bitrateTran là mức tối đa)
     onMaPhong = () => {}, onNguoiVao = () => {}, onNguoiRoi = () => {},
     onThaoTac = () => {}, onTrangThai = () => {}, onLoi = () => {},
   } = tuyChon;
@@ -85,6 +87,11 @@ function taoMayChuStream(tuyChon) {
   let kenhInput = null;
   let tienTrinhFfmpeg = null;
   let daDung = false;
+
+  // Bitrate hiện tại + bộ thích ứng. Mỗi người chơi mới vào thì làm lại từ mức tối đa.
+  let bitrate = bitrateTran;
+  let bitrateDangChay = null; // bitrate mà ffmpeg đang chạy thật
+  let thichUng = null;
 
   // ----- 1. Ổ nhận gói RTP từ ffmpeg (UDP, chỉ nghe ở 127.0.0.1: máy khác không bắn gói vào được) -----
   // Bộ đệm nhận 8 MB: mỗi keyframe 1080p là ~150 gói bắn ra cùng lúc, bộ đệm mặc định của Windows (vài chục KB)
@@ -108,6 +115,7 @@ function taoMayChuStream(tuyChon) {
 
   function batFfmpeg() {
     tatFfmpeg();
+    bitrateDangChay = bitrate;
     const { port } = oNhan.address();
     const thamSo = thamSoFfmpeg({ boNen, fps, vung, rong, cao, bitrate, cong: port });
     const tienTrinh = spawn(ffmpeg, thamSo, { windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] });
@@ -137,6 +145,28 @@ function taoMayChuStream(tuyChon) {
     batFfmpeg();
   }
 
+  // Người chơi gửi số đo mạng mỗi giây { type:'mang', mat, rtt } -> bộ thích ứng quyết định -> đổi bitrate.
+  // ffmpeg (bộ nén phần cứng) không đổi bitrate khi đang chạy được -> chạy lại (mất hình ~1 giây, có keyframe ngay).
+  function xuLySoDoMang(tin) {
+    if (!thichUng) return;
+    const mat = Number(tin.mat);
+    if (!Number.isFinite(mat)) return;
+    const rtt = Number.isFinite(Number(tin.rtt)) && tin.rtt !== null ? Number(tin.rtt) : null;
+    const moi = thichUng.nap({ mat: Math.max(0, Math.min(1, mat)), rtt });
+    if (!moi) return;
+    console.log(`[Stream] Mạng người chơi: mất ${(mat * 100).toFixed(1)}%, ping ${rtt ?? '?'} ms -> bitrate ${bitrate} -> ${moi}`);
+    bitrate = moi;
+    batFfmpeg();
+    baoChatLuong();
+  }
+
+  // Báo người chơi mức bitrate đang dùng để họ hiện lên giao diện
+  function baoChatLuong() {
+    if (kenhInput && kenhInput.isOpen()) {
+      kenhInput.sendMessage(JSON.stringify({ type: 'chat-luong', bitrate, tran: bitrateTran }));
+    }
+  }
+
   // ----- 2. Signaling qua máy trung tâm, giống hệt host.js cũ -----
   const socket = io(trungTam);
 
@@ -152,6 +182,8 @@ function taoMayChuStream(tuyChon) {
     onTrangThai('Có người vào, đang kết nối video...');
     const pc = new ndc.PeerConnection('may-chu-game', { iceServers: [] }); // LAN: không cần STUN/TURN
     ketNoi = pc;
+    thichUng = batThichUng ? taoBoThichUng(bitrateTran) : null;
+    bitrate = bitrateTran;
     onNguoiVao();
 
     // ⚠ Đăng ký các hàm nghe NGAY SAU KHI TẠO, trước addTrack/createDataChannel.
@@ -181,7 +213,8 @@ function taoMayChuStream(tuyChon) {
     // Nên: đường video vừa mở -> bật lại ffmpeg. Khung đầu tiên của ffmpeg mới luôn là keyframe (hình đầy đủ)
     // và Windows luôn gửi ngay 1 khung lúc bắt đầu quay -> người chơi có hình ngay.
     trackVideo.onOpen(() => {
-      if (vung && ketNoi === pc) batFfmpeg();
+      // Bật lại nếu quay theo cửa sổ (cần keyframe) hoặc ffmpeg đang chạy bitrate cũ của người chơi trước
+      if (ketNoi === pc && (vung || bitrateDangChay !== bitrate)) batFfmpeg();
     });
 
     // DataChannel "input": giữ đúng giao ước cũ (du-an/CHIA_VIEC.md mục 4)
@@ -194,8 +227,10 @@ function taoMayChuStream(tuyChon) {
         return;
       }
       if (thaoTac && thaoTac.type === 'fps') return doiFps(Number(thaoTac.fps));
+      if (thaoTac && thaoTac.type === 'mang') return xuLySoDoMang(thaoTac); // số đo mạng, không phải phím -> không giao cho agent
       onThaoTac(thaoTac);
     });
+    kenhInput.onOpen(baoChatLuong);
     kenhInput.onClosed(() => onThaoTac({ type: 'nha-het' }));
 
     pc.setLocalDescription(); // tạo offer + gom địa chỉ -> gom xong thì onGatheringStateChange ở trên gửi đi

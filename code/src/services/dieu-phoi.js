@@ -9,6 +9,7 @@
 // Tất cả lưu trong RAM: tắt server trung tâm là mất (máy chủ game tự kết nối lại, phiên đang chơi thì bị hủy).
 const crypto = require('crypto');
 const gameModel = require('../models/phien-choi.model');
+const xaHoiModel = require('../models/xa-hoi.model');
 
 // socket.id -> { id, ten, socket, games: Map(maChay -> { chuot }), phienId }   (phienId null = rảnh)
 const cacMayChu = new Map();
@@ -104,6 +105,10 @@ function batDau(user, gameId) {
 
   const game = gameModel.layGameTheoId(gameId);
   if (!game) throw loiHttp(404, 'Không có game này');
+  // Ghi nhận sở thích chơi game để đề xuất bạn bè có cùng gu game (QD-16)
+  try {
+    if (user?.id) xaHoiModel.ghiNhanChoiGame(user.id, game.id);
+  } catch { /* user giả trong test chưa có trong bảng users thì bỏ qua */ }
   const coGame = [...cacMayChu.values()].filter((m) => m.games.has(game.ma_chay));
   if (!coGame.length) throw loiHttp(400, 'Chưa máy chủ game nào cài game này');
   const mayRanh = coGame.find((m) => !m.phienId);
