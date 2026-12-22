@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng ký – Cloud Gaming</title>
+  <link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/giao-dien.css">
+</head>
+<body>
+  <header id="khung-dau"></header>
+  <main class="khung-nho">
+    <div class="the">
+      <h1>Tạo tài khoản</h1>
+      <p class="chu-phu">Miễn phí. Mua gói giờ khi muốn chơi.</p>
+      <form id="form-dang-ky" novalidate>
+        <div class="truong">
+          <label for="ho-ten">Họ và tên</label>
+          <input id="ho-ten" name="hoTen" type="text" autocomplete="name" required minlength="2" maxlength="100">
+        </div>
+        <div class="truong">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" required>
+        </div>
+        <div class="truong">
+          <label for="mat-khau">Mật khẩu</label>
+          <input id="mat-khau" name="matKhau" type="password" autocomplete="new-password" required minlength="8" aria-describedby="goi-y-mat-khau">
+          <span class="goi-y-truong" id="goi-y-mat-khau">Ít nhất 8 ký tự, có cả chữ và số.</span>
+        </div>
+        <div class="truong">
+          <label for="nhap-lai">Nhập lại mật khẩu</label>
+          <input id="nhap-lai" type="password" autocomplete="new-password" required>
+        </div>
+        <button class="nut nut-chinh nut-rong" type="submit">Đăng ký</button>
+      </form>
+      <p class="duoi-form">Đã có tài khoản? <a href="/dang-nhap.html">Đăng nhập</a></p>
+    </div>
+  </main>
+  <script src="/js/api.js"></script>
+  <script src="/js/khung.js"></script>
+  <script src="/js/dang-nhap.js"></script>
+</body>
+</html>

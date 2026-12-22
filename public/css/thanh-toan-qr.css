@@ -1,0 +1,30 @@
+/* TRANG THANH TOÁN CHUYỂN KHOẢN QR: điện thoại 1 cột (QR trước, thông tin sau), máy tính 2 cột */
+.qr-khung { display: grid; gap: 20px; grid-template-columns: 1fr; max-width: 820px; }
+@media (min-width: 720px) { .qr-khung { grid-template-columns: 300px 1fr; align-items: start; } }
+
+.qr-anh-hop { background: #fff; border-radius: var(--bo-goc); padding: 12px; width: 100%; max-width: 300px; margin: 0 auto; aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center; }
+.qr-anh-hop { position: relative; }
+.qr-anh-hop img { width: 100%; height: 100%; display: block; }
+/* Ảnh chưa tải xong thì ẩn (không hiện chữ alt / khung vỡ); trong lúc đó hiện vòng quay trên nền trắng */
+.qr-anh-hop img:not(.da-tai) { visibility: hidden; }
+.qr-tai { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: #1a1d23; font-size: .9rem; }
+.qr-tai .vong-quay { border-color: #d5d9e0; border-top-color: #1a1d23; }
+.qr-anh-loi { color: #1a1d23; font-size: .9rem; text-align: center; padding: 12px; }
+
+.qr-bang { list-style: none; margin: 0 0 16px; padding: 0; }
+.qr-bang li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--vien); }
+.qr-bang li:last-child { border-bottom: 0; }
+.qr-nhan { color: var(--chu-phu); font-size: .85rem; }
+.qr-gia-tri { font-weight: 600; word-break: break-all; }
+.qr-gia-tri-lon { font-size: 1.3rem; }
+.qr-ma-don { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .02em; }
+
+.qr-dong-ho { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 12px 14px; border-radius: var(--bo-goc); background: var(--be-mat-2); border: 1px solid var(--vien); margin-bottom: 16px; }
+.qr-dong-ho b { font-variant-numeric: tabular-nums; font-size: 1.15rem; }
+.qr-dang-cho { display: inline-flex; align-items: center; gap: 8px; color: var(--chu-phu); font-size: .9rem; }
+.qr-luu-y { color: var(--chu-phu); font-size: .88rem; margin: 12px 0 0; }
+.qr-canh-bao { border: 1px solid rgba(255, 181, 71, .45); background: rgba(255, 181, 71, .08); color: var(--canh-bao); border-radius: var(--bo-goc); padding: 10px 14px; margin: 0 0 14px; font-size: .9rem; }
+.qr-ket-thuc { max-width: 560px; }
+.qr-ket-thuc p { margin: 0 0 10px; }
+.qr-het-han .nhan, .qr-cho-kiem-tra .nhan { margin-bottom: 2px; }
+.cach-duoi { margin-bottom: 14px; }

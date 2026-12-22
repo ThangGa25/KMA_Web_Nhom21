@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Máy chủ trình duyệt – Cloud Gaming</title>
+  <link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/giao-dien.css">
+  <link rel="stylesheet" href="/css/choi.css">
+</head>
+<body>
+  <main class="vung">
+    <div class="tieu-de-trang">
+      <h1>Máy chủ chơi game (trình duyệt)</h1>
+      <p class="chu-phu">Biến máy tính này thành máy chủ: chạy game demo hoặc chia sẻ màn hình cho người chơi qua WebRTC. Máy chủ chạy game Windows thật (có điều khiển phím/chuột) dùng chương trình <code>npm run host-agent</code>.</p>
+    </div>
+    <div class="luoi-may-chu">
+      <section class="the" aria-labelledby="tieu-de-ket-noi">
+        <h2 id="tieu-de-ket-noi">Kết nối trung tâm</h2>
+        <form id="form-may-chu" novalidate>
+          <div class="truong"><label for="ma-may">Mã máy</label><input id="ma-may" name="maMay" inputmode="numeric" required></div>
+          <div class="truong"><label for="khoa-may">Khóa bí mật</label><input id="khoa-may" name="khoa" type="password" autocomplete="off" required>
+            <span class="goi-y-truong">Admin tạo máy chủ trên trang Quản trị và nhận khóa (chỉ hiện 1 lần).</span></div>
+          <fieldset class="truong">
+            <legend class="nho chu-phu">Nguồn hình</legend>
+            <div class="lua-chon-nguon">
+              <label><input type="radio" name="nguon" value="demo" checked>Game demo</label>
+              <label><input type="radio" name="nguon" value="man-hinh">Chia sẻ màn hình</label>
+            </div>
+          </fieldset>
+          <div class="truong" id="truong-ma-game" hidden>
+            <label for="ma-game">Mã chạy các game đang mở trên máy này</label>
+            <input id="ma-game" name="maGame" placeholder="vd: supertuxkart, 0ad">
+            <span class="goi-y-truong">Chế độ chia sẻ màn hình chỉ truyền hình; điều khiển thật cần chương trình host-agent.</span>
+          </div>
+          <button class="nut nut-chinh nut-rong" type="submit" id="nut-ket-noi">Kết nối</button>
+          <button class="nut nut-phu nut-rong" type="button" id="nut-ngat" hidden>Ngắt kết nối</button>
+        </form>
+        <ul class="danh-sach-gon cach-tren">
+          <li><span class="chu-phu">Trạng thái</span><span id="tt-may" class="nhan nhan-xam">Chưa kết nối</span></li>
+          <li><span class="chu-phu">Phiên hiện tại</span><span id="tt-phien">–</span></li>
+          <li><span class="chu-phu">Người chơi</span><span id="tt-nguoi-choi">–</span></li>
+          <li><span class="chu-phu">Thao tác đã nhận</span><span id="tt-thao-tac">0</span></li>
+        </ul>
+      </section>
+      <section class="the" aria-labelledby="tieu-de-xem-truoc">
+        <h2 id="tieu-de-xem-truoc">Hình đang phát</h2>
+        <div class="xem-truoc" id="xem-truoc"><canvas id="canvas-game" width="1280" height="720" aria-label="Màn hình game demo"></canvas></div>
+        <p class="chu-phu nho cach-tren">Giữ tab này mở ở phía trước trong lúc có người chơi (trình duyệt giảm tốc độ tab bị ẩn).</p>
+        <h3 class="nho">Nhật ký</h3>
+        <div class="nhat-ky-may" id="nhat-ky-may" role="log" aria-live="polite"></div>
+      </section>
+    </div>
+  </main>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/khung.js"></script>
+  <script src="/js/game-demo.js"></script>
+  <script src="/js/may-chu.js"></script>
+</body>
+</html>

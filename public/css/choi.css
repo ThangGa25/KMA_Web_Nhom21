@@ -1,0 +1,53 @@
+/* TRANG CHƠI GAME + TRANG MÁY CHỦ */
+.khung-trang-thai { max-width: 640px; margin: 48px auto; }
+.khung-trang-thai:empty { display: none; }
+.the-cho { text-align: center; padding: 36px 28px; }
+.so-thu-tu { font-size: 4rem; font-weight: 800; color: var(--nhan); line-height: 1; margin: 8px 0 4px; font-variant-numeric: tabular-nums; }
+.tien-trinh { display: flex; justify-content: center; gap: 8px; margin: 22px 0; flex-wrap: wrap; }
+.tien-trinh span { font-size: .8rem; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--vien); color: var(--chu-phu); }
+.tien-trinh span.xong { color: var(--nhan); border-color: rgba(61, 220, 151, .4); }
+.tien-trinh span.dang { color: var(--chu); border-color: var(--chu-phu); }
+
+.khung-choi { padding: 16px 0 24px; }
+.thanh-choi { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.thanh-choi-trai { display: flex; align-items: center; gap: 10px; }
+.thanh-choi-phai { display: flex; gap: 8px; }
+.hud { display: flex; gap: 6px; flex-wrap: wrap; }
+.hud span { font-size: .78rem; color: var(--chu-phu); background: var(--be-mat); border: 1px solid var(--vien); border-radius: 6px; padding: 4px 8px; white-space: nowrap; }
+.hud b { color: var(--chu); font-variant-numeric: tabular-nums; }
+.hud .hud-gio.sap-het b { color: var(--canh-bao); }
+.man-hinh { position: relative; background: #000; border-radius: 10px; overflow: hidden; aspect-ratio: 16 / 9; border: 1px solid var(--vien); }
+.man-hinh video { width: 100%; height: 100%; object-fit: contain; display: block; outline: none; }
+.man-hinh:fullscreen { border-radius: 0; border: 0; aspect-ratio: auto; }
+.lop-phu { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: rgba(0, 0, 0, .72); text-align: center; padding: 20px; }
+.lop-phu p { margin: 0; max-width: 420px; }
+
+/* Phím ảo cho điện thoại */
+.phim-ao { position: absolute; inset: auto 0 12px 0; display: flex; justify-content: space-between; align-items: flex-end; padding: 0 14px; pointer-events: none; }
+.phim-ao button { pointer-events: auto; width: 54px; height: 54px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .3); background: rgba(20, 24, 30, .55); color: #fff; font-size: 1.1rem; touch-action: none; user-select: none; -webkit-user-select: none; }
+.phim-ao button:active, .phim-ao button.dang-giu { background: rgba(61, 220, 151, .45); }
+.phim-ao-huong { display: grid; grid-template-columns: repeat(3, 54px); grid-template-rows: repeat(3, 54px); gap: 2px; }
+.phim-ao-huong [data-code='ArrowUp'] { grid-column: 2; grid-row: 1; }
+.phim-ao-huong [data-code='ArrowLeft'] { grid-column: 1; grid-row: 2; }
+.phim-ao-huong [data-code='ArrowRight'] { grid-column: 3; grid-row: 2; }
+.phim-ao-huong [data-code='ArrowDown'] { grid-column: 2; grid-row: 3; }
+.phim-ao-a { width: 70px !important; height: 70px !important; font-weight: 700; }
+
+/* Trang máy chủ */
+.luoi-may-chu { display: grid; grid-template-columns: 360px 1fr; gap: 20px; align-items: start; padding-top: 24px; }
+.xem-truoc { background: #000; border-radius: 10px; overflow: hidden; aspect-ratio: 16 / 9; border: 1px solid var(--vien); }
+.xem-truoc canvas, .xem-truoc video { width: 100%; height: 100%; display: block; object-fit: contain; }
+.nhat-ky-may { font-family: ui-monospace, Consolas, monospace; font-size: .8rem; background: var(--nen); border: 1px solid var(--vien); border-radius: 8px; padding: 10px; height: 200px; overflow-y: auto; color: var(--chu-phu); white-space: pre-wrap; }
+.lua-chon-nguon { display: flex; gap: 8px; }
+.lua-chon-nguon label { flex: 1; border: 1px solid var(--vien); border-radius: 8px; padding: 10px; cursor: pointer; font-size: .9rem; }
+.lua-chon-nguon input { width: auto; margin-right: 6px; }
+
+@media (max-width: 900px) {
+  .luoi-may-chu { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .trang-choi .khung-choi { padding-top: 8px; }
+  .thanh-choi-phai { width: 100%; }
+  .thanh-choi-phai .nut { flex: 1; }
+  .so-thu-tu { font-size: 3rem; }
+}

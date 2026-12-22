@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cloud Gaming – Chơi game cấu hình cao ngay trên trình duyệt</title>
+  <meta name="description" content="Chơi game nặng trên laptop yếu, máy văn phòng, điện thoại: game chạy trên máy chủ mạnh, hình ảnh truyền về trình duyệt qua WebRTC.">
+  <link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/giao-dien.css">
+</head>
+<body>
+  <header id="khung-dau"></header>
+  <main>
+    <section class="hero">
+      <div class="vung hero-luoi">
+        <div>
+          <h1>Game cấu hình cao,<br><span>chơi trên mọi thiết bị.</span></h1>
+          <p class="hero-mo-ta">Game chạy trên máy chủ có card đồ họa mạnh. Bạn chỉ cần trình duyệt: hình ảnh truyền về qua WebRTC, bàn phím và chuột gửi ngược lại tức thì. Không cài đặt, không tải về.</p>
+          <div class="hero-nut">
+            <a class="nut nut-chinh nut-lon" href="/thu-vien.html">Xem thư viện game</a>
+            <a class="nut nut-phu nut-lon" href="/goi-gio.html">Bảng giá</a>
+          </div>
+          <div class="hero-so-lieu">
+            <div><b id="so-game">–</b><span>game trong thư viện</span></div>
+            <div><b id="so-may">–</b><span>máy chủ đang online</span></div>
+            <div><b>~9.000đ</b><span>mỗi giờ chơi</span></div>
+          </div>
+        </div>
+        <div class="man-hinh-mau" aria-hidden="true">
+          <img src="/img/bia/supertuxkart.svg" alt="">
+          <div class="man-hinh-hud"><span>60 FPS</span><span>1920×1080</span><span>18 ms</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="muc vung" aria-labelledby="tieu-de-buoc">
+      <div class="muc-dau"><h2 id="tieu-de-buoc">Bắt đầu trong 4 bước</h2></div>
+      <div class="buoc-luoi">
+        <div class="buoc"><div class="buoc-so">1</div><h3>Tạo tài khoản</h3><p>Đăng ký bằng email trong 30 giây.</p></div>
+        <div class="buoc"><div class="buoc-so">2</div><h3>Mua gói giờ</h3><p>Trả tiền theo giờ chơi thực tế, tính đến từng giây.</p></div>
+        <div class="buoc"><div class="buoc-so">3</div><h3>Chọn game</h3><p>Hệ thống cấp máy rảnh ngay, hết máy thì xếp hàng tự động.</p></div>
+        <div class="buoc"><div class="buoc-so">4</div><h3>Chơi</h3><p>Hình ảnh mã hóa DTLS-SRTP truyền thẳng về trình duyệt.</p></div>
+      </div>
+    </section>
+
+    <section class="muc vung" aria-labelledby="tieu-de-noi-bat">
+      <div class="muc-dau">
+        <h2 id="tieu-de-noi-bat">Đang có máy chủ sẵn sàng</h2>
+        <a href="/thu-vien.html">Xem tất cả</a>
+      </div>
+      <div class="luoi-game" id="game-noi-bat"></div>
+    </section>
+  </main>
+  <footer class="chan-trang"><div class="vung"><span>© 2026 Cloud Gaming – Bài tập lớn môn Phát triển web</span><span>Node.js · Express · MySQL · Socket.IO · WebRTC</span></div></footer>
+  <script src="/js/api.js"></script>
+  <script src="/js/khung.js"></script>
+  <script src="/js/the-game.js"></script>
+  <script src="/js/trang-chu.js"></script>
+</body>
+</html>

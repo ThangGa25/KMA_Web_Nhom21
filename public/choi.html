@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Đang chơi – Cloud Gaming</title>
+  <link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/giao-dien.css">
+  <link rel="stylesheet" href="/css/choi.css">
+</head>
+<body class="trang-choi">
+  <header id="khung-dau"></header>
+  <main class="vung">
+    <!-- 1. Đang tải / chờ máy / kết thúc: hiện trong khung này -->
+    <section id="khung-trang-thai" class="khung-trang-thai" aria-live="polite"></section>
+
+    <!-- 2. Màn hình chơi -->
+    <section id="khung-choi" class="khung-choi" hidden>
+      <div class="thanh-choi">
+        <div class="thanh-choi-trai">
+          <b id="ten-game-choi"></b>
+          <span id="nhan-ket-noi" class="nhan nhan-lam">Đang kết nối</span>
+        </div>
+        <div class="hud" aria-label="Thông số stream">
+          <span title="Số khung hình mỗi giây">FPS <b id="so-fps">–</b></span>
+          <span title="Độ phân giải">Hình <b id="so-phan-giai">–</b></span>
+          <span title="Thời gian gói tin đi và về">Trễ mạng <b id="so-rtt">–</b></span>
+          <span title="Thời gian từ lúc bấm phím tới lúc máy chủ nhận">Trễ điều khiển <b id="so-tre-phim">–</b></span>
+          <span title="Giờ chơi còn lại" class="hud-gio">Còn <b id="con-lai">–</b></span>
+        </div>
+        <div class="thanh-choi-phai">
+          <button type="button" class="nut nut-phu nut-nho" id="nut-toan-man-hinh">Toàn màn hình</button>
+          <button type="button" class="nut nut-nguy-hiem nut-nho" id="nut-thoat">Thoát game</button>
+        </div>
+      </div>
+      <div class="man-hinh" id="man-hinh">
+        <video id="video-game" autoplay playsinline muted tabindex="0" aria-label="Hình ảnh game từ máy chủ"></video>
+        <div class="lop-phu" id="lop-phu" hidden></div>
+        <div class="phim-ao" id="phim-ao" hidden aria-label="Phím điều khiển trên màn hình cảm ứng">
+          <div class="phim-ao-huong">
+            <button type="button" data-code="ArrowUp" aria-label="Lên">▲</button>
+            <button type="button" data-code="ArrowLeft" aria-label="Trái">◀</button>
+            <button type="button" data-code="ArrowRight" aria-label="Phải">▶</button>
+            <button type="button" data-code="ArrowDown" aria-label="Xuống">▼</button>
+          </div>
+          <button type="button" class="phim-ao-a" data-code="Space" aria-label="Phím Space">A</button>
+        </div>
+      </div>
+      <p class="chu-phu nho" id="goi-y-dieu-khien"></p>
+    </section>
+  </main>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/khung.js"></script>
+  <script src="/js/dieu-khien.js"></script>
+  <script src="/js/choi.js"></script>
+</body>
+</html>

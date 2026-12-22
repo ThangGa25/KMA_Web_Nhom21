@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tài khoản – Cloud Gaming</title>
+  <link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/giao-dien.css">
+</head>
+<body>
+  <header id="khung-dau"></header>
+  <main class="vung">
+    <div class="tieu-de-trang">
+      <h1 id="loi-chao">Tài khoản</h1>
+      <p class="chu-phu" id="email-toi"></p>
+    </div>
+    <div class="the" id="phien-dang-mo" hidden></div>
+    <div class="o-so-lieu" id="o-so-lieu">
+      <div class="o-so"><span>Giờ chơi còn lại</span><b id="so-du">–</b><small><a href="/goi-gio.html">Mua thêm</a></small></div>
+      <div class="o-so"><span>Tổng thời gian đã chơi</span><b id="tong-gio">–</b></div>
+      <div class="o-so"><span>Số phiên đã chơi</span><b id="so-phien">–</b></div>
+      <div class="o-so"><span>Game chơi nhiều nhất</span><b id="game-top">–</b></div>
+    </div>
+    <div class="hai-cot">
+      <section class="the" aria-labelledby="tieu-de-lich-su">
+        <h2 id="tieu-de-lich-su" class="an-di">Lịch sử</h2>
+        <div class="the-tab" role="tablist">
+          <button type="button" role="tab" id="tab-phien" aria-controls="bang-lich-su" aria-selected="true" data-tab="phien">Phiên chơi</button>
+          <button type="button" role="tab" id="tab-so-cai" aria-controls="bang-lich-su" aria-selected="false" data-tab="so-cai">Giao dịch giờ chơi</button>
+          <button type="button" role="tab" id="tab-don-hang" aria-controls="bang-lich-su" aria-selected="false" data-tab="don-hang">Đơn hàng</button>
+        </div>
+        <div id="bang-lich-su" role="tabpanel"></div>
+        <div class="phan-trang" id="phan-trang-lich-su"></div>
+      </section>
+      <div>
+        <section class="the" aria-labelledby="tieu-de-bieu-do">
+          <h2 id="tieu-de-bieu-do" class="nho">Giờ chơi 7 ngày qua</h2>
+          <div class="cot-bieu-do" id="bieu-do"></div>
+        </section>
+        <section class="the cach-tren" aria-labelledby="tieu-de-ho-so">
+          <h2 id="tieu-de-ho-so" class="nho">Hồ sơ</h2>
+          <form id="form-ho-so" novalidate>
+            <div class="truong"><label for="ho-ten">Họ và tên</label><input id="ho-ten" name="hoTen" required maxlength="100"></div>
+            <button class="nut nut-phu nut-nho" type="submit">Lưu</button>
+          </form>
+          <form id="form-mat-khau" class="cach-tren" novalidate>
+            <div class="truong"><label for="mk-cu">Mật khẩu hiện tại</label><input id="mk-cu" name="matKhauCu" type="password" autocomplete="current-password" required></div>
+            <div class="truong"><label for="mk-moi">Mật khẩu mới</label><input id="mk-moi" name="matKhauMoi" type="password" autocomplete="new-password" required minlength="8"></div>
+            <button class="nut nut-phu nut-nho" type="submit">Đổi mật khẩu</button>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="chan-trang"><div class="vung"><span>© 2026 Cloud Gaming</span></div></footer>
+  <script src="/js/api.js"></script>
+  <script src="/js/khung.js"></script>
+  <script src="/js/tai-khoan.js"></script>
+</body>
+</html>

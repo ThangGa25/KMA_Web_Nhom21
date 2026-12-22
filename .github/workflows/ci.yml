@@ -1,0 +1,20 @@
+# Kiểm tra tự động mỗi lần đẩy code: chuẩn code (eslint) + toàn bộ kiểm thử (tự bật MySQL tạm)
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  kiem-tra:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run ci
+      - name: Kiểm tra lỗ hổng thư viện (mức cao trở lên)
+        run: npm audit --omit=dev --audit-level=high

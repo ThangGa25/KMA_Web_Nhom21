@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thư viện game – Cloud Gaming</title>
+  <link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/giao-dien.css">
+</head>
+<body>
+  <header id="khung-dau"></header>
+  <main class="vung">
+    <div class="tieu-de-trang">
+      <h1>Thư viện game</h1>
+      <p class="chu-phu">Game chạy trên máy chủ của chúng tôi. Nhãn xanh = có máy rảnh, chơi được ngay.</p>
+    </div>
+    <div class="thanh-loc">
+      <label class="an-di" for="o-tim">Tìm game</label>
+      <input id="o-tim" type="search" placeholder="Tìm theo tên game..." autocomplete="off">
+      <div class="chip-loc" id="loc-the-loai" role="group" aria-label="Lọc theo thể loại"></div>
+    </div>
+    <div class="luoi-game" id="luoi-game" aria-live="polite"></div>
+    <div class="phan-trang" id="phan-trang"></div>
+  </main>
+  <footer class="chan-trang"><div class="vung"><span>© 2026 Cloud Gaming</span></div></footer>
+  <script src="/js/api.js"></script>
+  <script src="/js/khung.js"></script>
+  <script src="/js/the-game.js"></script>
+  <script src="/js/thu-vien.js"></script>
+</body>
+</html>

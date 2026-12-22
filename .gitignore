@@ -1,20 +1,26 @@
-# Thư viện cài bằng npm (rất nặng, ai cũng tự cài lại được bằng "npm install")
+# Thư viện & bản đóng gói
 node_modules/
+dist/
 
-# File chứa mật khẩu, khóa bí mật – KHÔNG BAO GIỜ đưa lên GitHub
+# Cấu hình bí mật (giữ lại .env.example)
 .env
 .env.*
 !.env.example
 
-# Cơ sở dữ liệu thử nghiệm trên máy
-*.sqlite
-*.db
-
-# Cấu hình riêng của máy chủ game (đường dẫn .exe trên từng máy) + hồ sơ trình duyệt máy chủ tự mở
+# Dữ liệu chạy thật / sinh ra khi chạy
+uploads/
+certs/
+sao-luu/
+data/
+host-agent/cau-hinh-may.json
 may-chu-game.json
-.trinh-duyet-may-chu/
 
-# Rác của hệ điều hành và trình soạn thảo
+# Kết quả kiểm thử
+test-results/
+playwright-report/
+
+# Linh tinh
+*.log
 .DS_Store
 Thumbs.db
-*.log
+.vscode/

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quản trị – Cloud Gaming</title>
+  <link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/giao-dien.css">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<!-- Trang quản trị dùng khung riêng (thanh bên + giao diện sáng), KHÔNG dùng menu của người chơi:
+     admin chỉ quản lý, không chơi game, không mua giờ. -->
+<body class="trang-admin">
+  <a class="bo-qua" href="#admin-noi-dung">Bỏ qua tới nội dung</a>
+  <header class="admin-thanh-tren">
+    <button type="button" class="nut-mo-ben" id="nut-mo-ben" aria-label="Mở menu quản trị" aria-expanded="false" aria-controls="admin-ben">
+      <span></span><span></span><span></span>
+    </button>
+    <span class="admin-thuong-hieu"><span class="logo-dau" aria-hidden="true"></span> Quản trị</span>
+  </header>
+  <div class="admin-khung">
+    <aside class="admin-ben" id="admin-ben">
+      <div class="admin-thuong-hieu admin-thuong-hieu-lon">
+        <span class="logo-dau" aria-hidden="true"></span>
+        <span><b>Cloud Gaming</b><small>Bảng quản trị</small></span>
+      </div>
+      <nav aria-label="Mục quản trị">
+        <p class="admin-nhom">Vận hành</p>
+        <a href="#tong-quan" data-muc="tong-quan">Tổng quan</a>
+        <a href="#phien" data-muc="phien">Phiên &amp; hàng chờ <span class="dem" id="dem-phien"></span></a>
+        <a href="#may-chu" data-muc="may-chu">Máy chủ</a>
+        <a href="#nhat-ky" data-muc="nhat-ky">Nhật ký hệ thống</a>
+        <p class="admin-nhom">Kinh doanh</p>
+        <a href="#don-hang" data-muc="don-hang">Đơn hàng <span class="dem dem-canh-bao" id="dem-don" title="Đơn cần xem xét"></span></a>
+        <a href="#goi-gio" data-muc="goi-gio">Gói giờ</a>
+        <a href="#nguoi-dung" data-muc="nguoi-dung">Người dùng</a>
+        <p class="admin-nhom">Nội dung</p>
+        <a href="#games" data-muc="games">Game</a>
+      </nav>
+      <div class="admin-chan-ben">
+        <div class="admin-tai-khoan">
+          <span class="admin-ten" id="admin-ten"></span>
+          <span class="admin-vai-tro">Quản trị viên</span>
+        </div>
+        <a class="admin-lien-ket-phu" href="/" target="_blank" rel="noopener">Xem trang người chơi ↗</a>
+        <button type="button" class="nut nut-phu nut-nho nut-rong" id="nut-dang-xuat">Đăng xuất</button>
+      </div>
+    </aside>
+    <div class="admin-man-che" id="admin-man-che" hidden></div>
+    <main class="admin-noi-dung" id="admin-noi-dung" tabindex="-1"></main>
+  </div>
+  <dialog id="hop-thoai" aria-labelledby="hop-thoai-tieu-de"></dialog>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/khung.js"></script>
+  <script src="/js/admin/chung.js"></script>
+  <script src="/js/admin/tong-quan.js"></script>
+  <script src="/js/admin/phien.js"></script>
+  <script src="/js/admin/may-chu.js"></script>
+  <script src="/js/admin/games.js"></script>
+  <script src="/js/admin/goi-gio.js"></script>
+  <script src="/js/admin/nguoi-dung.js"></script>
+  <script src="/js/admin/don-hang.js"></script>
+  <script src="/js/admin/nhat-ky.js"></script>
+  <script src="/js/admin/khoi-dong.js"></script>
+</body>
+</html>

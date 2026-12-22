@@ -1,0 +1,29 @@
+{
+  "_ghiChu": "Dữ liệu mẫu tĩnh cho src/db/seed.js. Game là game miễn phí/mã nguồn mở có thật; ảnh bìa là SVG tự vẽ trong public/img/bia/.",
+  "games": [
+    { "ten": "Né Thiên Thạch", "ma_chay": "demo-ne-thien-thach", "the_loai": "Arcade", "nha_phat_hanh": "Cloud Gaming Lab", "nam_phat_hanh": 2026, "che_do_chuot": "tuyet_doi", "cau_hinh_goi_y": "Chạy trên máy chủ trình duyệt", "mo_ta": "Game demo chạy ngay trên máy chủ trình duyệt: điều khiển phi thuyền bằng phím mũi tên hoặc chuột để né thiên thạch, nhặt pin năng lượng. Dùng để thử độ trễ và điều khiển từ xa mà không cần cài game." },
+    { "ten": "SuperTuxKart", "ma_chay": "supertuxkart", "the_loai": "Đua xe", "nha_phat_hanh": "SuperTuxKart Team", "nam_phat_hanh": 2022, "che_do_chuot": "tuyet_doi", "cau_hinh_goi_y": "GPU OpenGL 3.3, 4 GB RAM", "mo_ta": "Đua xe kart 3D vui nhộn với hơn 20 đường đua, vật phẩm tấn công và chế độ đua cùng bạn bè. Phù hợp để thử chơi qua mạng vì đồ họa đẹp mà nhẹ." },
+    { "ten": "0 A.D.", "ma_chay": "0ad", "the_loai": "Chiến thuật", "nha_phat_hanh": "Wildfire Games", "nam_phat_hanh": 2023, "che_do_chuot": "tuyet_doi", "cau_hinh_goi_y": "GPU 2 GB VRAM, 8 GB RAM", "mo_ta": "Chiến thuật thời gian thực lấy bối cảnh các nền văn minh cổ đại: xây thành, khai thác tài nguyên, chỉ huy hàng trăm quân. Bản đồ lớn và nhiều đơn vị nên cần máy cấu hình cao." },
+    { "ten": "Xonotic", "ma_chay": "xonotic", "the_loai": "Bắn súng", "nha_phat_hanh": "Team Xonotic", "nam_phat_hanh": 2017, "che_do_chuot": "khoa", "cau_hinh_goi_y": "GPU 1 GB VRAM, 4 GB RAM", "mo_ta": "Bắn súng góc nhìn thứ nhất tốc độ cao kiểu arena. Chế độ khóa chuột cho phép xoay camera mượt như chơi trên máy thật." },
+    { "ten": "Mindustry", "ma_chay": "mindustry", "the_loai": "Chiến thuật", "nha_phat_hanh": "Anuke", "nam_phat_hanh": 2019, "che_do_chuot": "tuyet_doi", "cau_hinh_goi_y": "4 GB RAM", "mo_ta": "Kết hợp thủ thành và xây dựng dây chuyền sản xuất: khai thác quặng, chế tạo vật liệu, dựng tháp phòng thủ chống lại các đợt tấn công." },
+    { "ten": "OpenTTD", "ma_chay": "openttd", "the_loai": "Mô phỏng", "nha_phat_hanh": "OpenTTD Team", "nam_phat_hanh": 2024, "che_do_chuot": "tuyet_doi", "cau_hinh_goi_y": "2 GB RAM", "mo_ta": "Xây dựng đế chế vận tải: đường sắt, xe buýt, tàu thủy, máy bay nối các thành phố. Bản đồ khổng lồ chạy mượt trên máy chủ mạnh." },
+    { "ten": "Luanti", "ma_chay": "luanti", "the_loai": "Thế giới mở", "nha_phat_hanh": "Luanti Team", "nam_phat_hanh": 2024, "che_do_chuot": "khoa", "cau_hinh_goi_y": "GPU OpenGL 2.1, 4 GB RAM", "mo_ta": "Thế giới khối vuông vô tận để khám phá, đào mỏ và xây dựng. Hàng nghìn bản mở rộng do cộng đồng làm." },
+    { "ten": "Hedgewars", "ma_chay": "hedgewars", "the_loai": "Chiến thuật theo lượt", "nha_phat_hanh": "Hedgewars Project", "nam_phat_hanh": 2021, "che_do_chuot": "tuyet_doi", "cau_hinh_goi_y": "2 GB RAM", "mo_ta": "Đội nhím chiến đấu theo lượt trên địa hình phá hủy được với hơn 50 loại vũ khí hài hước." },
+    { "ten": "The Battle for Wesnoth", "ma_chay": "wesnoth", "the_loai": "Chiến thuật theo lượt", "nha_phat_hanh": "Wesnoth Project", "nam_phat_hanh": 2023, "che_do_chuot": "tuyet_doi", "cau_hinh_goi_y": "2 GB RAM", "mo_ta": "Chiến thuật theo lượt trên bản đồ lục giác, phong cách giả tưởng với nhiều chiến dịch cốt truyện dài." },
+    { "ten": "Veloren", "ma_chay": "veloren", "the_loai": "Nhập vai", "nha_phat_hanh": "Veloren Team", "nam_phat_hanh": 2024, "che_do_chuot": "khoa", "cau_hinh_goi_y": "GPU 4 GB VRAM, 8 GB RAM", "mo_ta": "Nhập vai thế giới mở phong cách voxel: phiêu lưu, chiến đấu, khám phá hầm ngục cùng bạn bè. Đồ họa nặng, rất hợp chơi qua cloud." },
+    { "ten": "SuperTux", "ma_chay": "supertux", "the_loai": "Đi cảnh", "nha_phat_hanh": "SuperTux Team", "nam_phat_hanh": 2021, "che_do_chuot": "tuyet_doi", "cau_hinh_goi_y": "2 GB RAM", "mo_ta": "Đi cảnh 2D cổ điển: chú chim cánh cụt Tux vượt qua băng tuyết, rừng rậm để giải cứu bạn." },
+    { "ten": "Teeworlds", "ma_chay": "teeworlds", "the_loai": "Hành động", "nha_phat_hanh": "Teeworlds Team", "nam_phat_hanh": 2020, "che_do_chuot": "tuyet_doi", "cau_hinh_goi_y": "1 GB RAM", "mo_ta": "Bắn súng 2D nhiều người chơi với móc câu đu dây, trận đấu nhanh 5 phút." }
+  ],
+  "goiGio": [
+    { "ten": "Gói 1 giờ", "so_phut": 60, "gia_vnd": 15000, "mo_ta": "Chơi thử, hết hạn khi dùng hết", "noi_bat": 0 },
+    { "ten": "Gói 5 giờ", "so_phut": 300, "gia_vnd": 59000, "mo_ta": "Tiết kiệm 21% so với gói 1 giờ", "noi_bat": 1 },
+    { "ten": "Gói 20 giờ", "so_phut": 1200, "gia_vnd": 199000, "mo_ta": "Dành cho người chơi thường xuyên", "noi_bat": 0 },
+    { "ten": "Gói 50 giờ", "so_phut": 3000, "gia_vnd": 449000, "mo_ta": "Giá tốt nhất: chưa tới 9.000đ/giờ", "noi_bat": 0 }
+  ],
+  "nguoiChoi": [
+    ["Nguyễn Văn Minh", "minh.nguyen"], ["Trần Thị Lan", "lan.tran"], ["Lê Hoàng Nam", "nam.le"],
+    ["Phạm Thu Hà", "ha.pham"], ["Vũ Đức Anh", "anh.vu"], ["Đặng Minh Quân", "quan.dang"],
+    ["Bùi Ngọc Ánh", "anh.bui"], ["Hoàng Gia Huy", "huy.hoang"], ["Đỗ Phương Linh", "linh.do"],
+    ["Ngô Tuấn Kiệt", "kiet.ngo"], ["Dương Khánh Vy", "vy.duong"], ["Phan Thành Long", "long.phan"]
+  ]
+}
